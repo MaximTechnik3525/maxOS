@@ -3758,6 +3758,17 @@ void clock() {
         print_string("The era of 3.9 development has ended. Special release day: 19.11", 5, 5, 0xFFFF);
         was_ee = 1;
     }
+    if (month == 12 || month == 1 || month == 2) {
+    int x_limit = 10;
+    for (int y = 670; y < 695; y++) {
+        for (int x = 0; x < x_limit; x++) {
+            gfx_memory[y * x_render + x] = 0xFFFF;
+        }
+        if ((x_limit + 50) <= 1280) {
+            x_limit += 50;
+        }
+    }
+    }
 }
 void draw_menu() {
     menuOpened = 1;
