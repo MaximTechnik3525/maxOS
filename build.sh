@@ -13,9 +13,6 @@ ld -m elf_i386 --no-warn-rwx-segments -T linker.ld entry.o kernel.o ata.o pci.o 
 gcc -m32 -c demo.c -o demo_game.o -std=gnu99 -ffreestanding -O2
 ld -m elf_i386 --no-warn-rwx-segments -T app.ld demo_game.o -o demo.elf
 
-gcc -m32 -c game.c -o game.o -std=gnu99 -ffreestanding -O2
-ld -m elf_i386 --no-warn-rwx-segments -T app.ld game.o -o game.elf
-
 echo "=== [3/4] Компиляция порта DOOM (doom.elf) ==="
 rm -f doom/i_main.c doom/w_file_posix.c doom/w_file_win32.c doom/i_allegromusic.c doom/i_allegrosound.c doom/i_sdlmusic.c doom/i_sdlsound.c
 rm -rf doom_obj
@@ -34,7 +31,6 @@ cp mykernel.bin iso/boot/
 cp demo.elf iso/boot/
 cp doom.elf iso/boot/
 cp doom1.WAD iso/boot/doom1.wad
-cp game.elf iso/boot/
 
 cat << 'EOF' > iso/boot/grub/grub.cfg
 font=video
