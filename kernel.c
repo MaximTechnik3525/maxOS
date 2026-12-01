@@ -667,6 +667,7 @@ void synth_app();
 int uptime_sec = 0;
 int last_rtc_sec = -1;
 int exp_select = 0;
+int show_snow = 0;
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -841,10 +842,33 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
     }
     get_cpu(cpu_name);
     int_str(ram_mb, ram);
+    char res_th[16];
     if (disk_exists == 1) {
         write("ATA driver and maxFS2 OK!", 5011);
         read(5011, fs_msg);
+        read(5015, res_th);
     }
+    if (str_in(res_th, "1")) { theme = 1; }
+    if (str_in(res_th, "2")) { theme = 2; }
+    if (str_in(res_th, "3")) { theme = 3; }
+    if (str_in(res_th, "4")) { theme = 4; }
+    if (str_in(res_th, "5")) { theme = 5; }
+    if (str_in(res_th, "6")) { theme = 6; }
+    if (str_in(res_th, "7")) { theme = 7; }
+    if (str_in(res_th, "8")) { theme = 8; }
+    if (str_in(res_th, "9")) { theme = 9; }
+    if (str_in(res_th, "10")) { theme = 10; }
+    if (str_in(res_th, "11")) { theme = 11; }
+    if (str_in(res_th, "12")) { theme = 12; }
+    if (str_in(res_th, "13")) { theme = 13; }
+    if (str_in(res_th, "14")) { theme = 14; }
+    if (str_in(res_th, "15")) { theme = 15; }
+    if (str_in(res_th, "16")) { theme = 16; }
+    if (str_in(res_th, "17")) { theme = 17; }
+    if (str_in(res_th, "18")) { theme = 18; }
+    if (str_in(res_th, "19")) { theme = 19; }
+    if (str_in(res_th, "20")) { theme = 20; }
+    if (str_in(res_th, "21")) { theme = 21; }
     draw_window(); drag = 0;
     unsigned char packet[3];
     while(1) {
@@ -1228,6 +1252,9 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                     }
                     if (ascii_char == '=' && panel_opened == 1 && shift == 1 && is_moving == 0 && theme < 21) {
                         theme++;
+                        char savethstr[16];
+                        int_str(theme, savethstr);
+                        write(savethstr, 5015);
                         pos_y = 708; pos_x = 12;
                         draw_window();
                         play_sound(800); sleep(30); no_sound();
@@ -1449,6 +1476,16 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                     }
                     if (ascii_char == '8' && panel_opened == 1 && shift == 1) {
                         sound = 0;
+                        control_panel();
+                    }
+                    if (ascii_char == 's' && panel_opened == 1 && shift == 1) {
+                        show_snow = 1;
+                        draw_window();
+                        control_panel();
+                    }
+                    if (ascii_char == 'd' && panel_opened == 1 && shift == 1) {
+                        show_snow = 0;
+                        draw_window();
                         control_panel();
                     }
                     if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
@@ -2177,7 +2214,14 @@ void render_win() {
         print_string("Cursor trail (shift + 5/6):", win2_x + 10, win2_y + 68, 0x0000);
         if (tail == 1) { print_string("On", win2_x + 179, win2_y + 68, 0x0320); }
         if (tail == 0) { print_string("Off", win2_x + 179, win2_y + 68, 0x9000); }
-        print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 98, 0x0000);
+        print_string("Show snow on desktop (shift + S/D):", win2_x + 10, win2_y + 98, 0x0000);
+        if (show_snow == 0) {
+            print_string("Off", win2_x + 227, win2_y + 98, 0x9000);
+        }
+        else if (show_snow == 1) {
+            print_string("On", win2_x + 227, win2_y + 98, 0x0320);
+        }
+        print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 113, 0x0000);
     }
     else if (open1 == 1) {
         print_string("Text file", win2_x + 8, win2_y + 6, 0x0000);
@@ -3820,7 +3864,7 @@ void clock() {
         print_string("The era of 3.9 development has ended. Special release day: 19.11", 5, 5, 0xFFFF);
         was_ee = 1;
     }
-    if (month == 12 || month == 1 || month == 2) {
+    if ((month == 12 || month == 1 || month == 2) && show_snow == 1) {
     int x_limit = 10;
     for (int y = 670; y < 695; y++) {
         for (int x = 0; x < x_limit; x++) {
