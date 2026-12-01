@@ -666,6 +666,7 @@ int synth_opened = 0;
 void synth_app();
 int uptime_sec = 0;
 int last_rtc_sec = -1;
+int exp_select = 0;
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -968,6 +969,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                                 gfx_memory[y * x_render + (win2_x + win2_w - 1)] = 0xC618;
                             }
                             draw_cursor(pos_x, pos_y);
+                            draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
                         }
                     }
                     else if (click == 0 && is_drag == 1) {
@@ -980,8 +982,8 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         if (drag == 1) { draw_cursor(pos_x, pos_y); }
                         update_screen();
                     }
-                    else if (click == 1 && menuOpened == 1 && delta_x == 0 && delta_y == 0 && is_moving == 0) {
-                        if (pos_x <= 25 && pos_y >= 695)  {
+                    else if (click == 1 && delta_x == 0 && delta_y == 0 && is_moving == 0) {
+                        if (pos_x <= 25 && pos_y >= 695 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                         }
@@ -1051,6 +1053,29 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                             draw_window();
                             load_elf(doom_elf_addr);
                         }
+                    }
+                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 1 && delta_x == 0 && delta_y == 0) {
+                        exp_select = 0;
+                        open_explorer();
+                    }
+                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 0) {
+                        if (exp_select == 0) {
+                            prev_cursor();
+                            for (int y = 0; y < 40; y++) {
+                                for (int x = 0; x < 110; x++) {
+                                    if (((x + y) & 1) == 0) {
+                                        gfx_memory[y * x_render + x] = 0x5AEB;
+                                    }
+                                }
+                            }
+                            draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
+                            draw_cursor(pos_x, pos_y);
+                            exp_select = 1;
+                        }
+                    }
+                    else if (exp_select == 1) {
+                        draw_window();
+                        exp_select = 0;
                     }
                 }   
             }
@@ -1425,6 +1450,29 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                     if (ascii_char == '8' && panel_opened == 1 && shift == 1) {
                         sound = 0;
                         control_panel();
+                    }
+                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
+                        exp_select = 0;
+                        open_explorer();
+                    }
+                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0) {
+                        if (exp_select == 0) {
+                            prev_cursor();
+                            for (int y = 0; y < 40; y++) {
+                                for (int x = 0; x < 110; x++) {
+                                    if (((x + y) & 1) == 0) {
+                                        gfx_memory[y * x_render + x] = 0x5AEB;
+                                    }
+                                }
+                            }
+                            draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
+                            draw_cursor(pos_x, pos_y);
+                            exp_select = 1;
+                        }
+                    }
+                    else if (exp_select == 1) {
+                        draw_window();
+                        exp_select = 0;
                     }
                 }
             }
@@ -3338,6 +3386,14 @@ void draw_expbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
             int screen_y = 444 + y;
+            if (menuOpened == 1) {
+                screen_x = 5 + x;
+                screen_y = 444 + y;
+            }
+            else {
+                screen_x = 42 + x;
+                screen_y = 5 + y;
+            }
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = exp_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xCE79; }
@@ -3347,8 +3403,14 @@ void draw_expbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
             }
         }
     }
-    print_string("File explorer", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
-    print_string("File explorer", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
+    if (menuOpened == 1) {
+        print_string("File explorer", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
+        print_string("File explorer", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
+    }
+    else {
+        print_string("File explorer", 11, 22, 0x0000);
+        print_string("File explorer", 10, 21, 0xFFFF);
+    }
 }
 void draw_pongbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
@@ -3730,20 +3792,20 @@ void clock() {
         print_string(d, 1141, 703, 0xFFFF);
     }
     else if (day < 10) {
-        print_string("0", 1168, 704, 0x0000);
-        print_string("0", 1167, 703, 0xFFFF);
-        print_string(d, 1178, 704, 0x0000);
-        print_string(d, 1177, 703, 0xFFFF);
+        print_string("0", 1138, 704, 0x0000);
+        print_string("0", 1137, 703, 0xFFFF);
+        print_string(d, 1146, 704, 0x0000);
+        print_string(d, 1145, 703, 0xFFFF);
     }
     if (month >= 10) {
         print_string(mo, 1168, 704, 0x0000);
         print_string(mo, 1167, 703, 0xFFFF);
     }
     else if (month < 10) {
-        print_string("0", 1138, 704, 0x0000);
-        print_string("0", 1137, 703, 0xFFFF);
-        print_string(mo, 1138, 704, 0x0000);
-        print_string(mo, 1137, 703, 0xFFFF);
+        print_string("0", 1168, 704, 0x0000);
+        print_string("0", 1167, 703, 0xFFFF);
+        print_string(mo, 1176, 704, 0x0000);
+        print_string(mo, 1175, 703, 0xFFFF);
     }
     print_string(":", 1234, 704, 0x0000);
     print_string(":", 1233, 703, 0xFFFF);
@@ -3972,6 +4034,7 @@ void draw_window() {
         }
     }
     if (menuOpened == 1) { draw_menu(); }
+    draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
     draw_cursor(pos_x, pos_y);
 }
 
