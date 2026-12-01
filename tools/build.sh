@@ -14,7 +14,7 @@ if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then
         echo "Ошибка: не найден кросс-компилятор (установи gcc-i686-linux-gnu и binutils-i686-linux-gnu)"
         exit 1
     fi
-    CFLAGS_ARCH="-fno-pie -fno-stack-protector"
+    CFLAGS_ARCH="-fno-pie -fno-stack-protector -Wno-error=implicit-function-declaration"
 else
     CC="gcc"
     LD="ld"
@@ -41,7 +41,7 @@ rm -rf out/doom_obj
 mkdir -p out/doom_obj
 for f in doom/*.c; do
     base=$(basename "$f" .c)
-    $CC $CFLAGS_ARCH -c "$f" -o "out/doom_obj/${base}.o" -std=gnu99 -ffreestanding -fno-builtin -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -O2 -Idoom
+    $CC $CFLAGS_ARCH -c "$f" -o "out/doom_obj/${base}.o" -std=gnu99 -ffreestanding -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion -fno-builtin -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -O2 -Idoom
 done
 LIBGCC=$($CC $CFLAGS_ARCH -print-libgcc-file-name)
 $LD -m elf_i386 --no-warn-rwx-segments -T app.ld out/doom_obj/*.o "$LIBGCC" -o out/doom.elf

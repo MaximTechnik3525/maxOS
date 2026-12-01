@@ -38,7 +38,7 @@ void ata_read_sector(unsigned int lba, unsigned short* buffer) {
     ata_wait_drq();
     for (int i = 0; i < 256; i++) {
         unsigned short data;
-        __asm__ __volatile__("inw %1, %0" : "=a"(data) : "Nd"(ATA_REG_DATA));
+        __asm__ __volatile__("inw %w1, %0" : "=a"(data) : "Nd"(ATA_REG_DATA));
         buffer[i] = data;
     }
 }
@@ -54,7 +54,7 @@ void ata_write_sector(unsigned int lba, unsigned short* buffer) {
     ata_wait_drq();
     for (int i = 0; i < 256; i++) {
         unsigned short data = buffer[i];
-        __asm__ __volatile__("outw %0, %1" : : "a"(data), "Nd"(ATA_REG_DATA));
+        __asm__ __volatile__("outw %0, %w1" : : "a"(data), "Nd"(ATA_REG_DATA));
     }
     outb(ATA_REG_COMMAND, ATA_CMD_CACHE_FLUSH);
     ata_wait_bsy();
