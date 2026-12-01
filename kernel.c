@@ -1216,17 +1216,11 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                     }
                     if (ascii_char == '5' && panel_opened == 1 && shift == 1) {
                         tail = 1;
-                        play_sound(1200); sleep(70); no_sound();
-                        sleep(70);
-                        play_sound(1200); sleep(70); no_sound();
                         control_panel();
                     }
                     if (ascii_char == '6' && shift == 1 && panel_opened == 1) {
                         tail = 0;
                         draw_window();
-                        play_sound(200); sleep(70); no_sound();
-                        sleep(70);
-                        play_sound(200); sleep(70); no_sound();
                         control_panel();
                     }
                     if (ascii_char == 'E') {
@@ -1257,14 +1251,15 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         write(savethstr, 5015);
                         pos_y = 708; pos_x = 12;
                         draw_window();
-                        play_sound(800); sleep(30); no_sound();
                         control_panel();
                     }
                     if (ascii_char == '-' && panel_opened == 1 && shift == 1 && is_moving == 0 && theme > 1) {
                         theme--;
+                        char savethstr[16];
+                        int_str(theme, savethstr);
+                        write(savethstr, 5015);
                         pos_y = 708; pos_x = 12;
                         draw_window();
-                        play_sound(500); sleep(30); no_sound();
                         control_panel();
                     }
                     if (ascii_char == 'm' && panel_opened == 1 && shift == 1 && demo_elf_addr != 0) {
@@ -2153,7 +2148,7 @@ void render_win() {
         else {
             print_string("Disk for read and write not found!", win2_x + 46, win2_y + 83, 0x9000);
         }
-        print_string("OS: maxOS v4.1 build 112222 (release)", win2_x + 10, win2_y + 98, 0x0000);
+        print_string("OS: maxOS v4.2 build 122127 (alpha)", win2_x + 10, win2_y + 98, 0x0000);
         int up_m = uptime_sec / 60;
         int up_s = uptime_sec % 60;
         char up_m_str[10];
@@ -3924,20 +3919,20 @@ void draw_menu() {
     draw_synthbtn(15, 590, 42, 12, 15, 590, 40, 10, 25, 592);
     draw_doombtn(15, 610, 42, 12, 15, 610, 40, 10, 25, 612);
     if (theme == 3) {
-        print_string("maxOS 4.1 Abrikos", 114, 361, 0x0000);
-        print_string("maxOS 4.1 Abrikos", 113, 360, 0xFFFF);
+        print_string("maxOS 4.2 Abrikos", 114, 361, 0x0000);
+        print_string("maxOS 4.2 Abrikos", 113, 360, 0xFFFF);
     }
     else if (theme == 4) {
-        print_string("maxOS 4.1 Tora", 124, 361, 0x0000);
-        print_string("maxOS 4.1 Tora", 123, 360, 0xFFFF);
+        print_string("maxOS 4.2 Tora", 124, 361, 0x0000);
+        print_string("maxOS 4.2 Tora", 123, 360, 0xFFFF);
     }
     else if (theme == 21) {
-        print_string("maxOS 4.1 DOOM: Rip & Tear!", 91, 361, 0x0000);
-        print_string("maxOS 4.1 DOOM: Rip & Tear!", 90, 360, 0xFFFF);
+        print_string("maxOS 4.2 DOOM: Rip & Tear!", 91, 361, 0x0000);
+        print_string("maxOS 4.2 DOOM: Rip & Tear!", 90, 360, 0xFFFF);
     }
     else {
-        print_string("maxOS 4.1", 139, 361, 0x0000);
-        print_string("maxOS 4.1", 138, 360, 0xFFFF);
+        print_string("maxOS 4.2", 139, 361, 0x0000);
+        print_string("maxOS 4.2", 138, 360, 0xFFFF);
     }
 }
 
