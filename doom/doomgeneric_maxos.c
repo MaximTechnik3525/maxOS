@@ -291,7 +291,7 @@ int vfprintf(FILE* stream, const char* fmt, va_list ap) {
 void _start(maxos_api_t* api) {
     sys_api = api;
     heap_ptr = (unsigned char*)0x4000000;
-    api->print_string("Loading DOOM (Shareware)...", 20, 20, 0xF800);
+    api->print_string("Loading DOOM (Shareware)...", 1112, 20, 0xF800);
     api->print_string("Controls: [WASD/ARROWS] - Move, [CTRL] - Fire, [SPACE] - Use, [1-7] - Change weapon, [F12] - Exit to maxOS.", 20, 40, 0xFFFF);
     api->update_screen();
         char dbg[64];

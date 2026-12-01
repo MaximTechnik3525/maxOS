@@ -1053,6 +1053,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         }
                         if (pos_x >= 0 && pos_x <= 250 && pos_y > 540 && pos_y <= 560 && menuOpened == 1)  {
                             menuOpened = 0;
+                            pos_x = 0; pos_y = 0;
                             glitch = 1;
                             draw_window();
                             glitchvoid();
@@ -1249,7 +1250,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         char savethstr[16];
                         int_str(theme, savethstr);
                         write(savethstr, 5015);
-                        pos_y = 708; pos_x = 12;
+                        pos_y = 0; pos_x = 0;
                         draw_window();
                         control_panel();
                     }
@@ -1258,7 +1259,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         char savethstr[16];
                         int_str(theme, savethstr);
                         write(savethstr, 5015);
-                        pos_y = 708; pos_x = 12;
+                        pos_y = 0; pos_x = 0;
                         draw_window();
                         control_panel();
                     }
@@ -4776,45 +4777,54 @@ void login_screen() {
         }
     }
 
-void update_screen() {
+int screen_dirty = 1;
+
+void update_region(int rx, int ry, int rw, int rh) {
+    if (rx < 0) { rw += rx; rx = 0; }
+    if (ry < 0) { rh += ry; ry = 0; }
+    if (rx + rw > x_render) { rw = x_render - rx; }
+    if (ry + rh > y_render) { rh = y_render - ry; }
+    if (rw <= 0 || rh <= 0) return;
+
     if (REAL_BPP == 16) {
-        for (int y = 0; y < 720; y++) {
-            unsigned short* src = &back_buffer[y * 1280];
-            unsigned short* dest = (unsigned short*)((unsigned char*)real_framebuffer + (y * (REAL_PITCH)));
-            __asm__ __volatile__ (
-                "cld\n\t"
-                "rep movsl"
-                :
-                : "D"(dest), "S"(src), "c"(640)
-                : "memory"
-            );
+        for (int y = ry; y < ry + rh; y++) {
+            unsigned short* src = &back_buffer[y * 1280 + rx];
+            unsigned short* dest = (unsigned short*)((unsigned char*)real_framebuffer + (y * REAL_PITCH)) + rx;
+            for (int x = 0; x < rw; x++) {
+                dest[x] = src[x];
+            }
         }
     }
     else if (REAL_BPP == 32) {
-        for (int y = 0; y < y_render; y++) {
-            unsigned short* src = &back_buffer[y * 1280];
-            unsigned int* dest = (unsigned int*)((unsigned char*)real_framebuffer + (y * (REAL_PITCH)));
-            for (int x = 0; x < x_render; x++) {
-                    unsigned short c = src[x];
-                    unsigned int r = ((c >> 11) & 0x1F) << 3;
-                    unsigned int g = ((c >> 5) & 0x3F) << 2;
-                    unsigned int b = (c & 0x1F) << 3;
-                    dest[x] = (r << 16) | (g << 8) | b;
+        for (int y = ry; y < ry + rh; y++) {
+            unsigned short* src = &back_buffer[y * 1280 + rx];
+            unsigned int* dest = (unsigned int*)((unsigned char*)real_framebuffer + (y * REAL_PITCH)) + rx;
+            for (int x = 0; x < rw; x++) {
+                unsigned short c = src[x];
+                unsigned int r = ((c >> 11) & 0x1F) << 3;
+                unsigned int g = ((c >> 5) & 0x3F) << 2;
+                unsigned int b = (c & 0x1F) << 3;
+                dest[x] = (r << 16) | (g << 8) | b;
             }
         }
     }
     else if (REAL_BPP == 24) {
-        for (int y = 0; y < y_render; y++) {
-            unsigned short* src = &back_buffer[y * 1280];
-            unsigned char* dest = (unsigned char*)((unsigned char*)real_framebuffer + (y * (REAL_PITCH)));
-            for (int x = 0; x < x_render; x++) {
+        for (int y = ry; y < ry + rh; y++) {
+            unsigned short* src = &back_buffer[y * 1280 + rx];
+            unsigned char* dest = (unsigned char*)((unsigned char*)real_framebuffer + (y * REAL_PITCH)) + (rx * 3);
+            for (int x = 0; x < rw; x++) {
                 unsigned short c = src[x];
                 dest[x * 3 + 0] = (c & 0x1F) << 3;
-                dest[x * 3 + 1] = ((c >> 5)& 0x3F) << 2;
+                dest[x * 3 + 1] = ((c >> 5) & 0x3F) << 2;
                 dest[x * 3 + 2] = ((c >> 11) & 0x1F) << 3;
             }
         }
     }
+}
+
+void update_screen() {
+    update_region(0, 0, x_render, y_render);
+    screen_dirty = 0;
 }
 
 void outl(unsigned short port, unsigned int data) {
