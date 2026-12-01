@@ -1,26 +1,30 @@
 @echo off
 chcp 65001 >nul
+cd /d "%~dp0.."
+
+if not exist out mkdir out
 
 echo === [1/3] Компиляция исходного кода maxOS ===
-nasm -f elf32 entry.asm -o entry.o
+nasm -f elf32 entry.asm -o out\entry.o
 if %errorlevel% neq 0 exit /b %errorlevel%
 
-gcc -m32 -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
+gcc -m32 -c kernel.c -o out\kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
 if %errorlevel% neq 0 exit /b %errorlevel%
 
-gcc -m32 -c ata.c -o ata.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
+gcc -m32 -c ata.c -o out\ata.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
 if %errorlevel% neq 0 exit /b %errorlevel%
 
-gcc -m32 -c pci.c -o pci.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
+gcc -m32 -c pci.c -o out\pci.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
 if %errorlevel% neq 0 exit /b %errorlevel%
 
 echo === [2/3] Линковка бинарного файла ядра ===
-ld -m elf_i386 --no-warn-rwx-segments -T linker.ld entry.o kernel.o ata.o pci.o -o mykernel.bin
+ld -m elf_i386 --no-warn-rwx-segments -T linker.ld out\entry.o out\kernel.o out\ata.o out\pci.o -o out\mykernel.bin
 if %errorlevel% neq 0 exit /b %errorlevel%
 
 echo === [3/3] Создание структуры и генерация загрузочного диска ===
-if not exist iso\boot\grub mkdir iso\boot\grub
-copy /Y mykernel.bin iso\boot\ >nul
+if exist out\iso rmdir /s /q out\iso
+mkdir out\iso\boot\grub
+copy /Y out\mykernel.bin out\iso\boot\ >nul
 
 (
 echo font=video
@@ -50,9 +54,9 @@ echo     search --no-floppy --set=root --file /boot/mykernel.bin
 echo     multiboot /boot/mykernel.bin
 echo     boot
 echo }
-) > iso\boot\grub\grub.cfg
+) > out\iso\boot\grub\grub.cfg
 
-grub-mkrescue -o maxos.iso iso
+grub-mkrescue -o out\maxos.iso out\iso
 if %errorlevel% neq 0 exit /b %errorlevel%
 
 echo =============================================
@@ -60,4 +64,5 @@ echo  Сборка завершена успешно!
 echo  maxOS запускается в QEMU!
 echo =============================================
 
-qemu-system-i386 -hda ../maxos.iso -m 256M -vga std -machine pc,acpi=off,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev dsound,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0
+qemu-system-i386 -hda out\maxos.iso -m 256M -vga std -machine pc,acpi=off,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev dsound,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0
+
