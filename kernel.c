@@ -668,6 +668,7 @@ int uptime_sec = 0;
 int last_rtc_sec = -1;
 int exp_select = 0;
 int show_snow = 0;
+void os_start(unsigned long multiboot_info_address, unsigned long magic);
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -707,201 +708,41 @@ unsigned short get_bg_color(int y) {
     return 0x10A2;
 }
 void kmain(unsigned long multiboot_info_address, unsigned long magic) {
-    raw_min2 = read_rtc_register(0x02);
-    ready_min = bcd_to_binary(raw_min2);
-    currentMin = ready_min;
-    struct multiboot_info* mbi = (struct  multiboot_info*) multiboot_info_address;
-    real_framebuffer = (unsigned short*)(unsigned long)mbi->framebuffer_addr;
-    _gfx_memory_backend = back_buffer;
-    if (mbi->framebuffer_pitch > 0) { REAL_PITCH = mbi->framebuffer_pitch; }
-    if (mbi->framebuffer_bpp > 0) { REAL_BPP = mbi->framebuffer_bpp; }
-    unsigned short width = mbi->framebuffer_width;
-    unsigned short height = mbi->framebuffer_height;
-    ram_mb = ((mbi->mem_upper + 1023) / 1024) + 1;
-    if (mbi->flags & (1 << 9)) {
-        bootloader = (char*)(unsigned long)mbi->boot_loader_name;
-    }
-    if (mbi->flags & (1 << 10)) {
-        apm_supp = 1;
-    }
-    if ((mbi->flags & (1 << 3)) && mbi->mods_count > 0) {
-        struct multiboot_mod_list* mods = (struct multiboot_mod_list*)(unsigned long)mbi->mods_addr;
-        if (mbi->mods_count >= 1) { demo_elf_addr = (char*)(unsigned long)mods[0].mod_start; }
-        if (mbi->mods_count >= 2) { doom_elf_addr = (char*)(unsigned long)mods[1].mod_start; }
-        if (mbi->mods_count >= 3) {
-            doom_wad_addr = (unsigned char*)(unsigned long)mods[2].mod_start;
-            doom_wad_size = mods[2].mod_end - mods[2].mod_start;
-        }
-    }
-    for (int y = 0; y < y_render; y++) {
-        for (int x = 0; x < x_render; x++) {
-            gfx_memory[y * x_render + x] = 0x0000;
-        }
-    }
-    print_string("=======maxOS Boot Menu=======", 10, 15, 0xFFFF);
-    print_string("Graphics initialized! 1280x720x16 mode working!", 10, 30, 0xFFFF);
-    print_string("Press [1] to scan disk (may cause issues)", 10, 45, 0xFFFF);
-    print_string("Press [2] to skip disk scan (without ATA driver)", 10, 60, 0xFFFF);
-    update_screen();
-    int choice = 0;
-    while (1) {
-        unsigned char status = inb(0x64);
-        if (status & 0x01) {
-            unsigned char scan_code = inb(0x60);
-            if (scan_code < 0x80) {
-                char ascii_char = scan_code_to_ascii(scan_code);
-                if (ascii_char == '1') {
-                    print_string("Disk scan is starting...", 10, 75, 0xFFFF);
-                    choice = 1;
-                    break;
-                }
-                if (ascii_char == '2') {
-                    print_string("Disk scan skiped!", 10, 75, 0xFFFF);
-                    choice = 0;
-                    break;
-                }
-            }
-        }
-    }
-    sleep(100);
-    update_screen();
-    unsigned char ide_status = inb(0x1F7);
-    if (choice == 1) {
-    if (ide_status != 0xFF && ide_status != 0x00 && ide_status != 0x7F) {
-        for (int i = 0; i < 11; i++) {
-            int checkSector = 4999 + i;
-            char fileText[77];
-            read(checkSector, fileText);
-            if (fileText[0] != '\0') {
-                sectors++;
-                createdFiles++;
-            }
-        }
-        sleep(100);
-        print_string("Disk drive has been scanned and found!", 10, 90, 0xFFFF);
-        update_screen();
-    }
-    else {
-        disk_exists = 0;
-        sectors = 5000;
-        sleep(100);
-        print_string("Disk drive doesn't found!", 10, 90, 0xFFFF);
-        update_screen();
-    }
-    }
-    else {
-        disk_exists = 0;
-        sectors = 5000;
-        sleep(100);
-        print_string("Disk scan skiped by user. maxFS2 disabled.", 10, 90, 0xFFFF);
-        update_screen();
-    }
-    init_mouse();
-    sleep(100);
-    print_string("Mouse initializing complete!", 10, 105, 0xFFFF);
-    update_screen();
-    for (int y = 0; y < y_render; y++) {
-        int row_offset = (y << 10) + (y << 8);
-        for (int x = 0; x < x_render; x++) {
-            unsigned short row_color3 = rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42));
-            gfx_memory[row_offset + x] = row_color3;
-        }
-    }
-    sleep (1000);
-    for (int y = 0; y < y_render; y++) {
-        for (int x = 0; x < x_render; x++) {
-            if (((x + y) & 1) == 0) { gfx_memory[y * x_render + x] = 0x1000; }
-            else { continue; }
-        }
-    }
-    for (int y = 0; y < y_render; y++) {
-        for (int x = 0; x < x_render; x++) {
-            if (y == 385 || y == 405) {
-                gfx_memory[y * x_render + x] = 0xFF9E;
-            }
-            if (y >= 386 && y < 392) {
-                if (((x + y) & 1) == 0) gfx_memory[y * x_render + x] = 0x5AEB;
-                else continue;
-            }
-            else if (y >= 392 && y <= 404) {
-                if (((x + y) & 1) == 0) gfx_memory[y * x_render + x] = 0x10A2;
-                else continue;
-            }
-        }
-    }
-    print_string("maxOS is starting up...", 579, 421, 0x0000);
-    print_string("maxOS is starting up...", 578, 420, 0xFF9E);
-    print_string("By MaximTechnik3525", 11, 16, 0x0000);
-    print_string("By MaximTechnik3525", 10, 15, 0xFFFF);
-    update_screen();
-    sleep(700);
-    char rp[11];
-    read(5012, rp);
-    if (rp[0] != '\0') {
-        login_screen();
-    }
-    get_cpu(cpu_name);
-    int_str(ram_mb, ram);
-    char res_th[16];
-    if (disk_exists == 1) {
-        write("ATA driver and maxFS2 OK!", 5011);
-        read(5011, fs_msg);
-        read(5015, res_th);
-    }
-    if (str_in(res_th, "1")) { theme = 1; }
-    if (str_in(res_th, "2")) { theme = 2; }
-    if (str_in(res_th, "3")) { theme = 3; }
-    if (str_in(res_th, "4")) { theme = 4; }
-    if (str_in(res_th, "5")) { theme = 5; }
-    if (str_in(res_th, "6")) { theme = 6; }
-    if (str_in(res_th, "7")) { theme = 7; }
-    if (str_in(res_th, "8")) { theme = 8; }
-    if (str_in(res_th, "9")) { theme = 9; }
-    if (str_in(res_th, "10")) { theme = 10; }
-    if (str_in(res_th, "11")) { theme = 11; }
-    if (str_in(res_th, "12")) { theme = 12; }
-    if (str_in(res_th, "13")) { theme = 13; }
-    if (str_in(res_th, "14")) { theme = 14; }
-    if (str_in(res_th, "15")) { theme = 15; }
-    if (str_in(res_th, "16")) { theme = 16; }
-    if (str_in(res_th, "17")) { theme = 17; }
-    if (str_in(res_th, "18")) { theme = 18; }
-    if (str_in(res_th, "19")) { theme = 19; }
-    if (str_in(res_th, "20")) { theme = 20; }
-    if (str_in(res_th, "21")) { theme = 21; }
-    draw_window(); drag = 0;
+    os_start(multiboot_info_address, magic); draw_window(); drag = 0; //start of os, desktop render
     unsigned char packet[3];
     while(1) {
-        if (glitch == 1) {
+        if (glitch == 1) { //glitch effect
             glitchvoid();
             update_screen();
         }
-        if (drag == 0) { timer++; }
+        if (drag == 0) { //screensaver
+            timer++;
+        }
         if (timer >= 6000 && scr == 1) {
             screensaver();
         }
-        else if (timer >= 120000 && scr == 0){
+        else if (timer >= 120000 && scr == 0) {
             timer = 0;
         }
-        outb(0x70, 0x0A);
+        outb(0x70, 0x0A); //time actions
         if ((inb(0x71) & 0x80) == 0) {
-        unsigned char raw_min = read_rtc_register(0x02);
-        int m = bcd_to_binary(raw_min);
-        if (currentMin != m && drag == 0) {
-            currentMin = m;
-            draw_window();
+            unsigned char raw_min = read_rtc_register(0x02);
+            int m = bcd_to_binary(raw_min);
+            if (currentMin != m && drag == 0) {
+                currentMin = m;
+                draw_window();
+            }
+            unsigned char raw_sec2 = read_rtc_register(0x00);
+            int s = bcd_to_binary(raw_sec2);
+            if (last_rtc_sec == -1) {
+                last_rtc_sec = s;
+            }
+            else if (last_rtc_sec != s) {
+                last_rtc_sec = s;
+                uptime_sec++;
+            }
         }
-        unsigned char raw_sec2 = read_rtc_register(0x00);
-        int s = bcd_to_binary(raw_sec2);
-        if (last_rtc_sec == -1) {
-            last_rtc_sec = s;
-        }
-        else if (last_rtc_sec != s) {
-            last_rtc_sec = s;
-            uptime_sec++;
-        }
-        }
-        unsigned char status = inb(0x64);
+        unsigned char status = inb(0x64); //keyboard and mouse
         if (status & 0x01) {
             if (status & 0x20 && w_mode == 0 && glitch == 0) {
                 packet[0] = inb(0x60);
@@ -1671,6 +1512,171 @@ void pong() {
             sleep(12);
             update_screen();
         }
+}
+
+void os_start(unsigned long multiboot_info_address, unsigned long magic) {
+    raw_min2 = read_rtc_register(0x02);
+    ready_min = bcd_to_binary(raw_min2);
+    currentMin = ready_min;
+    struct multiboot_info* mbi = (struct  multiboot_info*) multiboot_info_address;
+    real_framebuffer = (unsigned short*)(unsigned long)mbi->framebuffer_addr;
+    _gfx_memory_backend = back_buffer;
+    if (mbi->framebuffer_pitch > 0) { REAL_PITCH = mbi->framebuffer_pitch; }
+    if (mbi->framebuffer_bpp > 0) { REAL_BPP = mbi->framebuffer_bpp; }
+    unsigned short width = mbi->framebuffer_width;
+    unsigned short height = mbi->framebuffer_height;
+    ram_mb = ((mbi->mem_upper + 1023) / 1024) + 1;
+    if (mbi->flags & (1 << 9)) {
+        bootloader = (char*)(unsigned long)mbi->boot_loader_name;
+    }
+    if (mbi->flags & (1 << 10)) {
+        apm_supp = 1;
+    }
+    if ((mbi->flags & (1 << 3)) && mbi->mods_count > 0) {
+        struct multiboot_mod_list* mods = (struct multiboot_mod_list*)(unsigned long)mbi->mods_addr;
+        if (mbi->mods_count >= 1) { demo_elf_addr = (char*)(unsigned long)mods[0].mod_start; }
+        if (mbi->mods_count >= 2) { doom_elf_addr = (char*)(unsigned long)mods[1].mod_start; }
+        if (mbi->mods_count >= 3) {
+            doom_wad_addr = (unsigned char*)(unsigned long)mods[2].mod_start;
+            doom_wad_size = mods[2].mod_end - mods[2].mod_start;
+        }
+    }
+    for (int y = 0; y < y_render; y++) {
+        for (int x = 0; x < x_render; x++) {
+            gfx_memory[y * x_render + x] = 0x0000;
+        }
+    }
+    print_string("=======maxOS Boot Menu=======", 10, 15, 0xFFFF);
+    print_string("Graphics initialized! 1280x720x16 mode working!", 10, 30, 0xFFFF);
+    print_string("Press [1] to scan disk (may cause issues)", 10, 45, 0xFFFF);
+    print_string("Press [2] to skip disk scan (without ATA driver)", 10, 60, 0xFFFF);
+    update_screen();
+    int choice = 0;
+    while (1) {
+        unsigned char status = inb(0x64);
+        if (status & 0x01) {
+            unsigned char scan_code = inb(0x60);
+            if (scan_code < 0x80) {
+                char ascii_char = scan_code_to_ascii(scan_code);
+                if (ascii_char == '1') {
+                    print_string("Disk scan is starting...", 10, 75, 0xFFFF);
+                    choice = 1;
+                    break;
+                }
+                if (ascii_char == '2') {
+                    print_string("Disk scan skiped!", 10, 75, 0xFFFF);
+                    choice = 0;
+                    break;
+                }
+            }
+        }
+    }
+    sleep(100);
+    update_screen();
+    unsigned char ide_status = inb(0x1F7);
+    if (choice == 1) {
+    if (ide_status != 0xFF && ide_status != 0x00 && ide_status != 0x7F) {
+        for (int i = 0; i < 11; i++) {
+            int checkSector = 4999 + i;
+            char fileText[77];
+            read(checkSector, fileText);
+            if (fileText[0] != '\0') {
+                sectors++;
+                createdFiles++;
+            }
+        }
+        sleep(100);
+        print_string("Disk drive has been scanned and found!", 10, 90, 0xFFFF);
+        update_screen();
+    }
+    else {
+        disk_exists = 0;
+        sectors = 5000;
+        sleep(100);
+        print_string("Disk drive doesn't found!", 10, 90, 0xFFFF);
+        update_screen();
+    }
+    }
+    else {
+        disk_exists = 0;
+        sectors = 5000;
+        sleep(100);
+        print_string("Disk scan skiped by user. maxFS2 disabled.", 10, 90, 0xFFFF);
+        update_screen();
+    }
+    init_mouse();
+    sleep(100);
+    print_string("Mouse initializing complete!", 10, 105, 0xFFFF);
+    update_screen();
+    for (int y = 0; y < y_render; y++) {
+        int row_offset = (y << 10) + (y << 8);
+        for (int x = 0; x < x_render; x++) {
+            unsigned short row_color3 = rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42));
+            gfx_memory[row_offset + x] = row_color3;
+        }
+    }
+    sleep (1000);
+    for (int y = 0; y < y_render; y++) {
+        for (int x = 0; x < x_render; x++) {
+            if (((x + y) & 1) == 0) { gfx_memory[y * x_render + x] = 0x1000; }
+            else { continue; }
+        }
+    }
+    for (int y = 0; y < y_render; y++) {
+        for (int x = 0; x < x_render; x++) {
+            if (y == 385 || y == 405) {
+                gfx_memory[y * x_render + x] = 0xFF9E;
+            }
+            if (y >= 386 && y < 392) {
+                if (((x + y) & 1) == 0) gfx_memory[y * x_render + x] = 0x5AEB;
+                else continue;
+            }
+            else if (y >= 392 && y <= 404) {
+                if (((x + y) & 1) == 0) gfx_memory[y * x_render + x] = 0x10A2;
+                else continue;
+            }
+        }
+    }
+    print_string("maxOS is starting up...", 579, 421, 0x0000);
+    print_string("maxOS is starting up...", 578, 420, 0xFF9E);
+    print_string("By MaximTechnik3525", 11, 16, 0x0000);
+    print_string("By MaximTechnik3525", 10, 15, 0xFFFF);
+    update_screen();
+    sleep(700);
+    char rp[11];
+    read(5012, rp);
+    if (rp[0] != '\0') {
+        login_screen();
+    }
+    get_cpu(cpu_name);
+    int_str(ram_mb, ram);
+    char res_th[16];
+    if (disk_exists == 1) {
+        write("ATA driver and maxFS2 OK!", 5011);
+        read(5011, fs_msg);
+        read(5015, res_th);
+    }
+    if (str_in(res_th, "1")) { theme = 1; }
+    if (str_in(res_th, "2")) { theme = 2; }
+    if (str_in(res_th, "3")) { theme = 3; }
+    if (str_in(res_th, "4")) { theme = 4; }
+    if (str_in(res_th, "5")) { theme = 5; }
+    if (str_in(res_th, "6")) { theme = 6; }
+    if (str_in(res_th, "7")) { theme = 7; }
+    if (str_in(res_th, "8")) { theme = 8; }
+    if (str_in(res_th, "9")) { theme = 9; }
+    if (str_in(res_th, "10")) { theme = 10; }
+    if (str_in(res_th, "11")) { theme = 11; }
+    if (str_in(res_th, "12")) { theme = 12; }
+    if (str_in(res_th, "13")) { theme = 13; }
+    if (str_in(res_th, "14")) { theme = 14; }
+    if (str_in(res_th, "15")) { theme = 15; }
+    if (str_in(res_th, "16")) { theme = 16; }
+    if (str_in(res_th, "17")) { theme = 17; }
+    if (str_in(res_th, "18")) { theme = 18; }
+    if (str_in(res_th, "19")) { theme = 19; }
+    if (str_in(res_th, "20")) { theme = 20; }
+    if (str_in(res_th, "21")) { theme = 21; }
 }
 
 int parse_number(char** stream) {
