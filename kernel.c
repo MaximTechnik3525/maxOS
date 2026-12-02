@@ -668,6 +668,8 @@ int uptime_sec = 0;
 int last_rtc_sec = -1;
 int exp_select = 0;
 int show_snow = 0;
+int screen_dirty = 1;
+void update_region(int rx, int ry, int rw, int rh);
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -1510,8 +1512,8 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                 }
             }
         }
-        sleep(3);
         update_screen();
+        sleep(4);
     }
 }
 int score = 0;
@@ -3983,6 +3985,7 @@ unsigned short rgb565(int r, int g, int b) {
 void draw_window() {
     int win_x = 0;
     int win_y = 695;
+    screen_dirty = 1;
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         unsigned short row_color = 0x10A2;
@@ -4776,8 +4779,6 @@ void login_screen() {
             }
         }
     }
-
-int screen_dirty = 1;
 
 void update_region(int rx, int ry, int rw, int rh) {
     if (rx < 0) { rw += rx; rx = 0; }
