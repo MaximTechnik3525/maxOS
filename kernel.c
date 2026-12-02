@@ -1665,27 +1665,33 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
         read(5011, fs_msg);
         read(5015, res_th);
     }
-    if (str_in(res_th, "1")) { theme = 1; }
-    if (str_in(res_th, "2")) { theme = 2; }
-    if (str_in(res_th, "3")) { theme = 3; }
-    if (str_in(res_th, "4")) { theme = 4; }
-    if (str_in(res_th, "5")) { theme = 5; }
-    if (str_in(res_th, "6")) { theme = 6; }
-    if (str_in(res_th, "7")) { theme = 7; }
-    if (str_in(res_th, "8")) { theme = 8; }
-    if (str_in(res_th, "9")) { theme = 9; }
-    if (str_in(res_th, "10")) { theme = 10; }
-    if (str_in(res_th, "11")) { theme = 11; }
-    if (str_in(res_th, "12")) { theme = 12; }
-    if (str_in(res_th, "13")) { theme = 13; }
-    if (str_in(res_th, "14")) { theme = 14; }
-    if (str_in(res_th, "15")) { theme = 15; }
-    if (str_in(res_th, "16")) { theme = 16; }
-    if (str_in(res_th, "17")) { theme = 17; }
-    if (str_in(res_th, "18")) { theme = 18; }
-    if (str_in(res_th, "19")) { theme = 19; }
-    if (str_in(res_th, "20")) { theme = 20; }
-    if (str_in(res_th, "21")) { theme = 21; }
+    if (str_cmp(res_th, "1")) { theme = 1; }
+    else if (str_cmp(res_th, "2")) { theme = 2; }
+    else if (str_cmp(res_th, "3")) { theme = 3; }
+    else if (str_cmp(res_th, "4")) { theme = 4; }
+    else if (str_cmp(res_th, "5")) { theme = 5; }
+    else if (str_cmp(res_th, "6")) { theme = 6; }
+    else if (str_cmp(res_th, "7")) { theme = 7; }
+    else if (str_cmp(res_th, "8")) { theme = 8; }
+    else if (str_cmp(res_th, "9")) { theme = 9; }
+    else if (str_cmp(res_th, "10")) { theme = 10; }
+    else if (str_cmp(res_th, "11")) { theme = 11; }
+    else if (str_cmp(res_th, "12")) { theme = 12; }
+    else if (str_cmp(res_th, "13")) { theme = 13; }
+    else if (str_cmp(res_th, "14")) { theme = 14; }
+    else if (str_cmp(res_th, "15")) { theme = 15; }
+    else if (str_cmp(res_th, "16")) { theme = 16; }
+    else if (str_cmp(res_th, "17")) { theme = 17; }
+    else if (str_cmp(res_th, "18")) { theme = 18; }
+    else if (str_cmp(res_th, "19")) { theme = 19; }
+    else if (str_cmp(res_th, "20")) { theme = 20; }
+    else if (str_cmp(res_th, "21")) { theme = 21; }
+    else {
+        unsigned int tsc_low = 0;
+        __asm__ __volatile__("rdtsc" : "=a"(tsc_low) : : "edx");
+        unsigned int sec_now = bcd_to_binary(read_rtc_register(0x00));
+        theme = ((tsc_low ^ (sec_now * 7)) % 21) + 1;
+    }
 }
 
 int parse_number(char** stream) {
