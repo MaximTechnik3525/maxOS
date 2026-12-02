@@ -651,7 +651,7 @@ void cube_app();
 char cpu_name[49];
 char ram[32];
 char fs_msg[32];
-char file_output[1000];
+char file_output[700];
 int glitch = 0;
 int glitch_timer = 0;
 int glitch_speed = 12345; 
@@ -4506,15 +4506,32 @@ void login_visual() {
                 if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xFFE0; }
                 else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x0000; }
                 else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFD20; }
-                }
             }
         }
+    }
+    for (int y = 0; y < 12; y++) {
+        for (int x = 0; x < 12; x++) {
+            int screen_x = 0;
+            int screen_y = 0;
+            screen_x = 1120 + x;
+            screen_y = 701 + y;
+            if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
+                unsigned char pixel_type2 = clock12[y][x];
+                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x2100; }
+                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFA; }
+                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0xE60B; }
+                else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0x3841; }
+            }
+        }
+    }
     print_string("Have a great session!", 16, 16, 0x0000);
     print_string("Have a great session!", 15, 15, 0xFF9E);
     print_string("Enter password:", 31, 374, 0x0000);
     print_string("Enter password:", 30, 373, 0xFF9E);
     print_string(ftext2, 134, 374, 0x0000);
     print_string(ftext2, 133, 373, 0xFF9E);
+    print_string("Press enter to login", 9, 416, 0x0000);
+    print_string("Press enter to login", 8, 415, 0xFFFF);
     clock();
 }
 
