@@ -668,6 +668,7 @@ int uptime_sec = 0;
 int last_rtc_sec = -1;
 int exp_select = 0;
 int show_snow = 0;
+int system_delay = 0;
 void os_start(unsigned long multiboot_info_address, unsigned long magic);
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
@@ -1325,6 +1326,14 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         draw_window();
                         control_panel();
                     }
+                    if (shift == 1 && panel_opened == 1 && ascii_char == 'g' && (system_delay - 1) >= 0) {
+                        system_delay--;
+                        control_panel();
+                    }
+                    if (shift == 1 && panel_opened == 1 && ascii_char == 'h' && (system_delay + 1) <= 10) {
+                        system_delay++;
+                        control_panel();
+                    }
                     if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
                         exp_select = 0;
                         open_explorer();
@@ -1352,6 +1361,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
             }
         }
         update_screen();
+        sleep(system_delay);
     }
 }
 int score = 0;
@@ -2221,7 +2231,11 @@ void render_win() {
         else if (show_snow == 1) {
             print_string("On", win2_x + 227, win2_y + 98, 0x0320);
         }
-        print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 113, 0x0000);
+        print_string("System update delay (shift + G/H):", win2_x + 10, win2_y + 113, 0x0000);
+        char sd_str[16];
+        int_str(system_delay, sd_str);
+        print_string(sd_str, win2_x + 221, win2_y + 113, 0x0000);
+        print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 128, 0x0000);
     }
     else if (open1 == 1) {
         print_string("Text file", win2_x + 8, win2_y + 6, 0x0000);
