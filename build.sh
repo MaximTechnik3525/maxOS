@@ -7,7 +7,7 @@ gcc -m32 -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
 gcc -m32 -c ata.c -o ata.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
 gcc -m32 -c pci.c -o pci.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
 
-echo "=== [2/4] Линковка ядра, demo.elf и game.elf ==="
+echo "=== [2/4] Линковка ядра и demo.elf ==="
 ld -m elf_i386 --no-warn-rwx-segments -T linker.ld entry.o kernel.o ata.o pci.o -o mykernel.bin
 
 gcc -m32 -c demo.c -o demo_game.o -std=gnu99 -ffreestanding -O2
@@ -61,7 +61,6 @@ menuentry "maxOS" {
     module /boot/demo.elf
     module /boot/doom.elf
     module /boot/doom1.wad
-    module /boot/game.elf
     boot
 }
 EOF
@@ -70,7 +69,7 @@ grub-mkrescue -o maxos.iso iso
 
 echo "============================================="
 echo " Сборка завершена успешно!"
-echo " maxOS + DOOM + game.elf запускаются в QEMU!"
+echo " maxOS + DOOM запускаются в QEMU!"
 echo "============================================="
 
-qemu-system-i386 -hda maxos.iso -m 256M -vga std -machine pc,acpi=off,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev alsa,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0
+qemu-system-i386 -hda maxos.iso -m 256M -vga std -machine pc,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev alsa,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0

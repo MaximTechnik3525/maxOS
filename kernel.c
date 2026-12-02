@@ -668,8 +668,6 @@ int uptime_sec = 0;
 int last_rtc_sec = -1;
 int exp_select = 0;
 int show_snow = 0;
-int screen_dirty = 1;
-void update_region(int rx, int ry, int rw, int rh);
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -809,7 +807,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
             gfx_memory[row_offset + x] = row_color3;
         }
     }
-    sleep (1500);
+    sleep (1000);
     for (int y = 0; y < y_render; y++) {
         for (int x = 0; x < x_render; x++) {
             if (((x + y) & 1) == 0) { gfx_memory[y * x_render + x] = 0x1000; }
@@ -836,7 +834,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
     print_string("By MaximTechnik3525", 11, 16, 0x0000);
     print_string("By MaximTechnik3525", 10, 15, 0xFFFF);
     update_screen();
-    sleep(1000);
+    sleep(700);
     char rp[11];
     read(5012, rp);
     if (rp[0] != '\0') {
@@ -1245,7 +1243,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         was_ee = 0;
                         synth_opened = 0;
                         draw_window();
-                        play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
+                        //play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
                     }
                     if (ascii_char == '=' && panel_opened == 1 && shift == 1 && is_moving == 0 && theme < 21) {
                         theme++;
@@ -1513,7 +1511,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
             }
         }
         update_screen();
-        sleep(4);
+        sleep(2);
     }
 }
 int score = 0;
@@ -1549,7 +1547,6 @@ void pong() {
                     drag = 0;
                     pong_opened = 0;
                     draw_window();
-                    play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
                     break;
                 }
                 if (ascii_char == 'd' && pad_x <= 1020) {
@@ -2627,8 +2624,6 @@ void filew() {
                 else if (ascii_char == 'F') {
                     if (createdFiles < 10 && disk_exists == 1) {
                         write(ftext, sectors);
-                        play_sound(800); sleep(100); no_sound();
-                        play_sound(1200); sleep(120); no_sound();
                         w_mode = 0;
                         notepad_opened = 0;
                         draw_window();
@@ -2646,8 +2641,6 @@ void filew() {
                 else if (ascii_char == 'S') {
                     if (createdFiles < 10 && disk_exists == 1) {
                         write(ftext, sectors);
-                        play_sound(800); sleep(100); no_sound();
-                        play_sound(1200); sleep(120); no_sound();
                         w_mode = 0;
                         notepad_opened = 0;
                         draw_window();
@@ -2662,7 +2655,6 @@ void filew() {
                     }
                 }
                 else if (ascii_char == 'E') {
-                    play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
                     w_mode = 0;
                     notepad_opened = 0;
                     drag = 0;
@@ -2670,7 +2662,6 @@ void filew() {
                     break;
                 }
                 else if (ascii_char == 'T') {
-                    play_sound(800); sleep(100); play_sound(1200); sleep(120); no_sound();
                     w_mode = 0;
                     notepad_opened = 0;
                     draw_window();
@@ -2778,7 +2769,6 @@ void cube_app() {
                     drag = 0;
                     cube_opened = 0;
                     draw_window();
-                    play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep(70); no_sound();
                     break;
                 }
                 else if (ascii_char == 'w' && cube_size < 160) { cube_size += 5; }
@@ -3027,7 +3017,6 @@ void net_app() {
                 drag = 0;
                 net_opened = 0;
                 draw_window();
-                play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep(70); no_sound();
                 break;
             }
             if (ascii_char == 'p' && net_found == 1) {
@@ -3198,7 +3187,7 @@ void shutdown() {
     print_string("maxOS is shutting down...", 576, 421, 0x0000);
     print_string("maxOS is shutting down...", 575, 420, 0xF800);
     update_screen();
-    sleep(2000);
+    sleep(700);
     outw(0xB004, 0x2000);
     outw(0x604, 0x2000);
     outw(0x4004, 0x3400);
@@ -3239,7 +3228,7 @@ void reboot() {
     print_string("maxOS is rebooting...", 581, 421, 0x0000);
     print_string("maxOS is rebooting...", 580, 420, 0xF800);
     update_screen();
-    sleep(2000);
+    sleep(700);
     outb(0x64, 0xFE);
     volatile unsigned long long idt_pointer = 0;
     __asm__ __volatile__("lidt %0" : : "m" (idt_pointer));
@@ -3278,8 +3267,8 @@ void error(char* err) {
         }
     }
     update_screen();
-    play_sound(100); sleep(400); no_sound(); sleep(100); play_sound(150); sleep(350); no_sound(100); sleep(100); play_sound(100); sleep(400); no_sound();
-    sleep(5000); reboot();
+    //play_sound(100); sleep(400); no_sound(); sleep(100); play_sound(150); sleep(350); no_sound(100); sleep(100); play_sound(100); sleep(400); no_sound();
+    sleep(4000); reboot();
 }
 int str_in(char* main_string, char* substring) {
     int i = 0;
@@ -3957,7 +3946,6 @@ void glitchvoid() {
             pos_y = 360;
             draw_window();
             win2_x = 160; win2_y = 177;
-            play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
             return;
         }
     }
@@ -3985,7 +3973,6 @@ unsigned short rgb565(int r, int g, int b) {
 void draw_window() {
     int win_x = 0;
     int win_y = 695;
-    screen_dirty = 1;
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         unsigned short row_color = 0x10A2;
@@ -4432,8 +4419,6 @@ void pass() {
                     else if (ascii_char == '\E') {
                         if (disk_exists == 1) {
                             write(ftext2, 5012);
-                            play_sound(100); sleep(200); no_sound();
-                            play_sound(200); sleep(400); no_sound();
                             w_mode = 0;
                             drag = 0;
                             draw_window();
@@ -4446,7 +4431,6 @@ void pass() {
                         }
                     }
                     else if (ascii_char == 'E') {
-                        play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
                         w_mode = 0;
                         drag = 0;
                         draw_window();
@@ -4780,52 +4764,18 @@ void login_screen() {
         }
     }
 
-void update_region(int rx, int ry, int rw, int rh) {
-    if (rx < 0) { rw += rx; rx = 0; }
-    if (ry < 0) { rh += ry; ry = 0; }
-    if (rx + rw > x_render) { rw = x_render - rx; }
-    if (ry + rh > y_render) { rh = y_render - ry; }
-    if (rw <= 0 || rh <= 0) return;
-
-    if (REAL_BPP == 16) {
-        for (int y = ry; y < ry + rh; y++) {
-            unsigned short* src = &back_buffer[y * 1280 + rx];
-            unsigned short* dest = (unsigned short*)((unsigned char*)real_framebuffer + (y * REAL_PITCH)) + rx;
-            for (int x = 0; x < rw; x++) {
-                dest[x] = src[x];
-            }
-        }
-    }
-    else if (REAL_BPP == 32) {
-        for (int y = ry; y < ry + rh; y++) {
-            unsigned short* src = &back_buffer[y * 1280 + rx];
-            unsigned int* dest = (unsigned int*)((unsigned char*)real_framebuffer + (y * REAL_PITCH)) + rx;
-            for (int x = 0; x < rw; x++) {
-                unsigned short c = src[x];
-                unsigned int r = ((c >> 11) & 0x1F) << 3;
-                unsigned int g = ((c >> 5) & 0x3F) << 2;
-                unsigned int b = (c & 0x1F) << 3;
-                dest[x] = (r << 16) | (g << 8) | b;
-            }
-        }
-    }
-    else if (REAL_BPP == 24) {
-        for (int y = ry; y < ry + rh; y++) {
-            unsigned short* src = &back_buffer[y * 1280 + rx];
-            unsigned char* dest = (unsigned char*)((unsigned char*)real_framebuffer + (y * REAL_PITCH)) + (rx * 3);
-            for (int x = 0; x < rw; x++) {
-                unsigned short c = src[x];
-                dest[x * 3 + 0] = (c & 0x1F) << 3;
-                dest[x * 3 + 1] = ((c >> 5) & 0x3F) << 2;
-                dest[x * 3 + 2] = ((c >> 11) & 0x1F) << 3;
-            }
-        }
-    }
-}
-
 void update_screen() {
-    update_region(0, 0, x_render, y_render);
-    screen_dirty = 0;
+    __asm__ __volatile__ (
+        "pushl %%esi\n\t"
+        "pushl %%edi\n\t"
+        "cld\n\t"
+        "rep movsl\n\t"
+        "popl %%edi\n\t"
+        "popl %%esi"
+        :
+        : "D"(real_framebuffer), "S"(back_buffer), "c"(460800)
+        : "memory"
+    );
 }
 
 void outl(unsigned short port, unsigned int data) {
