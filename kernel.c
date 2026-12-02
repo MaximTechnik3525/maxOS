@@ -369,9 +369,9 @@ unsigned char clock12[12][12] = {
 unsigned char clear_icon[12][12] = {
     {0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0},
-    {0,4,4,4,4,4,4,4,4,4,4,0},
     {0,1,1,1,1,1,1,1,1,1,1,0},
-    {0,2,2,2,2,2,2,2,2,2,2,0},
+    {0,1,2,2,2,2,2,2,2,2,1,0},
+    {0,1,2,2,2,2,2,2,2,2,1,0},
     {0,3,3,3,3,3,3,3,3,3,3,0},
     {0,3,3,3,3,3,3,3,3,3,3,0},
     {0,3,3,3,3,3,3,3,3,3,3,0},
@@ -4081,10 +4081,10 @@ void draw_window() {
             int screen_y = 700 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = clear_icon[y][x];
-                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x110F; }
-                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x2417; }
-                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0xF77D; }
-                else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0x3D7F; }
+                if (pixel_type2 == 1) {
+                    gfx_memory[screen_y * x_render + screen_x] = 0x5AEB;
+                }
+                if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0xF77D; }
             }
         }
     }
