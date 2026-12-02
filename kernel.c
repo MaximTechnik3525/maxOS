@@ -1352,7 +1352,6 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
             }
         }
         update_screen();
-        sleep(2);
     }
 }
 int score = 0;
