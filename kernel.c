@@ -131,18 +131,18 @@ void glitch_void();
 unsigned short* real_framebuffer;
 unsigned short cursor_back[12][12] = {0};
 unsigned char mouse_arrow[12][12] = {
-    {1,1,3,0,0,0,0,0,0,0,0,0},
-    {1,2,1,3,0,0,0,0,0,0,0,0},
-    {1,2,2,1,3,0,0,0,0,0,0,0},
-    {1,2,2,2,1,3,0,0,0,0,0,0},
-    {1,2,2,2,2,1,3,0,0,0,0,0},
-    {1,2,2,2,2,2,1,3,0,0,0,0},
-    {1,2,2,2,2,2,2,1,3,0,0,0},
-    {1,2,2,2,2,1,1,1,1,3,0,0},
-    {1,2,1,1,2,1,3,3,3,3,0,0},
-    {1,1,3,3,1,2,1,3,0,0,0,0},
-    {0,0,3,0,0,1,1,1,3,0,0,0},
-    {0,0,0,0,0,0,3,3,3,0,0,0}
+    {1,1,0,0,0,0,0,0,0,0,0,0},
+    {1,2,1,0,0,0,0,0,0,0,0,0},
+    {1,2,2,1,0,0,0,0,0,0,0,0},
+    {1,2,2,2,1,0,0,0,0,0,0,0},
+    {1,2,2,2,2,1,0,0,0,0,0,0},
+    {1,3,3,3,3,3,1,0,0,0,0,0},
+    {1,3,3,3,3,3,3,1,0,0,0,0},
+    {1,3,3,3,3,1,1,1,1,0,0,0},
+    {1,3,1,1,3,1,0,0,0,0,0,0},
+    {1,1,0,0,1,3,1,0,0,0,0,0},
+    {0,0,0,0,0,1,1,1,0,0,0,0},
+    {0,0,0,0,0,0,0,0,0,0,0,0}
 };
 unsigned char help_icon[12][12] = {
     {0,0,0,4,4,4,4,4,4,0,0,0},
@@ -3627,90 +3627,18 @@ void draw_cursor(int mouse_x, int mouse_y) {
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 cursor_back[y][x] = gfx_memory[screen_y * x_render + screen_x];
                 unsigned char pixel_type = mouse_arrow[y][x];
-                if (theme == 1 || theme == 11) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x0000;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xFFFF;}
-                    //if (pixel_type == 3) {gfx_memory[screen_y * x_render + screen_x] = 0x9CD3;}
+                if (pixel_type == 1) {
+                    gfx_memory[screen_y * x_render + screen_x] = 0xFF9E;
                 }
-                if (theme == 2) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x4000;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xF800;}
+                else if (pixel_type == 2) {
+                    if (((screen_x + screen_y) & 1) == 0) {
+                        gfx_memory[screen_y * x_render + screen_x] = 0x5AEB;
+                    }
                 }
-                if (theme == 3) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x4080;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xB269;}
-                }
-                if (theme == 4) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x3186;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xD69F;}
-                }
-                if (theme == 5) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x0168;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0x07FF;}
-                }
-                if (theme == 6) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x0200;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0x07E0;}
-                }
-                if (theme == 7) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x60A4;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xFDF3;}
-                }
-                if (theme == 8) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x4962;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xF621;}
-                }
-                if (theme == 9) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x5000;} //0x07FF
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xFBE0;} //0x0126
-                }
-                if (theme == 10) {
-                    if (pixel_type == 1) {gfx_memory[screen_y * x_render + screen_x] = 0x10A2;}
-                    if (pixel_type == 2) {gfx_memory[screen_y * x_render + screen_x] = 0xCE79;}
-                }
-                if (theme == 11) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x0148; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x07FF; }
-                }
-                if (theme == 12) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x4008; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xF81F; }
-                }
-                if (theme == 13) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x0240; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x87E0; }
-                }
-                if (theme == 14) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x2008; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xD2FF; }
-                }
-                if (theme == 15) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x4006; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xFD59; }
-                }
-                if (theme == 16) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x4800; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xF986; }
-                }
-                if (theme == 17) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x0265; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x5FF7; }
-                }
-                if (theme == 18) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x5100; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xFBE0; }
-                }
-                if (theme == 19) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x00C6; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x5EBF; }
-                }
-                if (theme == 20) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x2088; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x7FFF; }
-                }
-                if (theme == 21) {
-                    if (pixel_type == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x4000; }
-                    if (pixel_type == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xFA20; }
+                else if (pixel_type == 3) {
+                    if (((screen_x + screen_y) & 1) == 0) {
+                        gfx_memory[screen_y * x_render + screen_x] = 0x10A2;
+                    }
                 }
             }
         }
