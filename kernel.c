@@ -669,7 +669,13 @@ int last_rtc_sec = -1;
 int exp_select = 0;
 int show_snow = 0;
 int system_delay = 0;
+int starfield = 1;
+int star_x[120];
+int star_y[120];
+int star_z[120];
+int stars_inited = 0;
 void os_start(unsigned long multiboot_info_address, unsigned long magic);
+void update_starfield();
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -715,6 +721,11 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
         if (glitch == 1) { //glitch effect
             glitchvoid();
             update_screen();
+        }
+        if (starfield == 1 && drag == 0 && menuOpened == 0 && glitch == 0) {
+            prev_cursor();
+            update_starfield();
+            draw_cursor(pos_x, pos_y);
         }
         if (drag == 0) { //screensaver
             timer++;
@@ -1521,6 +1532,57 @@ void pong() {
             sleep(12);
             update_screen();
         }
+}
+
+int star_tick = 0;
+void update_starfield() {
+    if (stars_inited == 0) {
+        unsigned int seed = 0x5A17C0DE;
+        for (int i = 0; i < 120; i++) {
+            seed = seed * 1103515245 + 12345;
+            star_x[i] = (int)((seed >> 16) % 1280) - 640;
+            seed = seed * 1103515245 + 12345;
+            star_y[i] = (int)((seed >> 16) % 720) - 360;
+            seed = seed * 1103515245 + 12345;
+            star_z[i] = ((seed >> 16) % 250) + 10;
+        }
+        stars_inited = 1;
+    }
+    star_tick++;
+    if (star_tick < 6) {
+        return;
+    }
+    star_tick = 0;
+    for (int i = 0; i < 120; i++) {
+        int old_sx = 640 + (star_x[i] * 128) / star_z[i];
+        int old_sy = 360 + (star_y[i] * 128) / star_z[i];
+        if (old_sx >= 0 && old_sx < 1280 && old_sy >= 0 && old_sy < 695) {
+            if (!(old_sx < 115 && old_sy < 45)) {
+                unsigned short bg = get_bg_color(old_sy);
+                gfx_memory[old_sy * x_render + old_sx] = bg;
+                if (old_sx + 1 < 1280) gfx_memory[old_sy * x_render + (old_sx + 1)] = bg;
+                if (old_sy + 1 < 695) gfx_memory[(old_sy + 1) * x_render + old_sx] = get_bg_color(old_sy + 1);
+                if (old_sx + 1 < 1280 && old_sy + 1 < 695) gfx_memory[(old_sy + 1) * x_render + (old_sx + 1)] = get_bg_color(old_sy + 1);
+            }
+        }
+        star_z[i] -= 1;
+        if (star_z[i] <= 4) {
+            star_z[i] = 255;
+        }
+        int sx = 640 + (star_x[i] * 128) / star_z[i];
+        int sy = 360 + (star_y[i] * 128) / star_z[i];
+        if (sx >= 0 && sx < 1280 && sy >= 0 && sy < 695) {
+            if (!(sx < 115 && sy < 45)) {
+                unsigned short col = (star_z[i] < 90) ? 0xFFFF : ((star_z[i] < 170) ? 0xCE79 : 0x7DEF);
+                gfx_memory[sy * x_render + sx] = col;
+                if (star_z[i] < 110) {
+                    if (sx + 1 < 1280) gfx_memory[sy * x_render + (sx + 1)] = col;
+                    if (sy + 1 < 695) gfx_memory[(sy + 1) * x_render + sx] = col;
+                    if (sx + 1 < 1280 && sy + 1 < 695) gfx_memory[(sy + 1) * x_render + (sx + 1)] = col;
+                }
+            }
+        }
+    }
 }
 
 void os_start(unsigned long multiboot_info_address, unsigned long magic) {
