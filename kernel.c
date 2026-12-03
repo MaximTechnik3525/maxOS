@@ -1374,6 +1374,18 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         system_delay++;
                         control_panel();
                     }
+                    if (shift == 1 && panel_opened == 1 && ascii_char == 'w') {
+                        pos_x = 0; pos_y = 0;
+                        starfield = 1;
+                        draw_window();
+                        control_panel();
+                    }
+                    if (shift == 1 && panel_opened == 1 && ascii_char == 'e') {
+                        pos_x = 0; pos_y = 0;
+                        starfield = 0;
+                        draw_window();
+                        control_panel();
+                    }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
                         exp_select = 0;
                         open_explorer();
@@ -1585,13 +1597,13 @@ void update_starfield() {
     for (int i = 0; i < 120; i++) {
         int old_sx = 640 + (star_x[i] * 128) / star_z[i];
         int old_sy = 360 + (star_y[i] * 128) / star_z[i];
-        if (old_sx >= 0 && old_sx < 1280 && old_sy >= 0 && old_sy < 695) {
+        if (old_sx >= 0 && old_sx < 1280 && old_sy >= 0 && old_sy < 668) {
             if (!(old_sx < 115 && old_sy < 45)) {
                 unsigned short bg = get_bg_color(old_sy);
                 gfx_memory[old_sy * x_render + old_sx] = bg;
                 if (old_sx + 1 < 1280) gfx_memory[old_sy * x_render + (old_sx + 1)] = bg;
-                if (old_sy + 1 < 695) gfx_memory[(old_sy + 1) * x_render + old_sx] = get_bg_color(old_sy + 1);
-                if (old_sx + 1 < 1280 && old_sy + 1 < 695) gfx_memory[(old_sy + 1) * x_render + (old_sx + 1)] = get_bg_color(old_sy + 1);
+                if (old_sy + 1 < 668) gfx_memory[(old_sy + 1) * x_render + old_sx] = get_bg_color(old_sy + 1);
+                if (old_sx + 1 < 1280 && old_sy + 1 < 668) gfx_memory[(old_sy + 1) * x_render + (old_sx + 1)] = get_bg_color(old_sy + 1);
             }
         }
         star_z[i] -= 1;
@@ -1600,14 +1612,14 @@ void update_starfield() {
         }
         int sx = 640 + (star_x[i] * 128) / star_z[i];
         int sy = 360 + (star_y[i] * 128) / star_z[i];
-        if (sx >= 0 && sx < 1280 && sy >= 0 && sy < 695) {
+        if (sx >= 0 && sx < 1280 && sy >= 0 && sy < 668) {
             if (!(sx < 115 && sy < 45)) {
                 unsigned short col = (star_z[i] < 90) ? 0xFFFF : ((star_z[i] < 170) ? 0xCE79 : 0x7DEF);
                 gfx_memory[sy * x_render + sx] = col;
                 if (star_z[i] < 110) {
                     if (sx + 1 < 1280) gfx_memory[sy * x_render + (sx + 1)] = col;
-                    if (sy + 1 < 695) gfx_memory[(sy + 1) * x_render + sx] = col;
-                    if (sx + 1 < 1280 && sy + 1 < 695) gfx_memory[(sy + 1) * x_render + (sx + 1)] = col;
+                    if (sy + 1 < 668) gfx_memory[(sy + 1) * x_render + sx] = col;
+                    if (sx + 1 < 1280 && sy + 1 < 668) gfx_memory[(sy + 1) * x_render + (sx + 1)] = col;
                 }
             }
         }
@@ -2332,7 +2344,14 @@ void render_win() {
         char sd_str[16];
         int_str(system_delay, sd_str);
         print_string(sd_str, win2_x + 221, win2_y + 113, 0x0000);
-        print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 128, 0x0000);
+        print_string("Animated stars (shift + W/E):", win2_x + 10, win2_y + 128, 0x0000);
+        if (starfield == 1) {
+            print_string("On", win2_x + 190, win2_y + 128, 0x0320);
+        }
+        else if (starfield == 0) {
+            print_string("Off", win2_x + 190, win2_y + 128, 0x9000);
+        }
+        print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 143, 0x0000);
     }
     else if (open1 == 1) {
         print_string("Text file", win2_x + 8, win2_y + 6, 0x0000);
