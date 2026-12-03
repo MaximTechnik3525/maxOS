@@ -201,18 +201,18 @@ unsigned char exp_icon[12][12] = {
     {0,0,0,0,0,0,0,0,0,0,0,0},
 };
 unsigned char pong_icon[12][12] = {
-    {0,0,0,0,0,3,3,3,3,3,0,0},
+    {0,0,0,0,0,0,3,3,3,0,0,0},
+    {0,0,0,0,0,3,4,2,2,3,0,0},
     {0,0,0,0,0,3,2,2,2,3,0,0},
-    {0,0,0,0,0,3,2,2,2,3,0,0},
-    {0,0,0,0,0,3,2,2,2,3,0,0},
-    {0,0,0,0,0,3,3,3,3,3,0,0},
+    {0,0,0,0,0,0,3,3,3,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0},
-    {3,3,3,3,3,3,3,3,3,3,3,3},
-    {3,1,1,1,1,1,1,1,1,1,1,3},
-    {3,1,1,1,1,1,1,1,1,1,1,3},
-    {3,1,1,1,1,1,1,1,1,1,1,3},
-    {3,3,3,3,3,3,3,3,3,3,3,3},
     {0,0,0,0,0,0,0,0,0,0,0,0},
+    {0,3,3,3,3,3,3,3,3,3,3,0},
+    {3,4,4,4,4,4,4,4,4,4,4,3},
+    {3,1,1,1,1,1,1,1,1,1,1,3},
+    {3,5,5,5,5,5,5,5,5,5,5,3},
+    {0,3,3,3,3,3,3,3,3,3,3,0},
+    {0,0,0,0,0,0,0,0,0,0,0,0}
 };
 unsigned char off_icon[12][12] = {
     {0,0,0,0,0,0,0,0,0,0,0,0},
@@ -243,32 +243,32 @@ unsigned char effect_icon[12][12] = {
     {0,0,0,0,2,2,2,2,0,0,0,0},
 };
 unsigned char td_icon[12][12] = {
-    {0,0,0,0,2,2,2,2,2,2,2,2},
-    {0,0,0,2,3,3,3,3,3,2,3,2},
-    {0,0,2,2,2,2,2,2,2,3,3,2},
-    {0,0,2,1,1,1,1,1,2,3,3,2},
-    {0,0,2,1,1,1,1,1,2,3,3,2},
-    {0,0,2,1,1,1,1,1,2,3,3,2},
-    {0,0,2,1,1,1,1,1,2,3,3,2},
-    {0,0,2,1,1,1,1,1,2,3,2,0},
-    {0,0,2,2,2,2,2,2,2,2,0,0},
-    {0,0,0,0,0,0,0,0,0,0,0,0},
-    {0,0,0,0,0,0,0,0,0,0,0,0},
-    {0,0,0,0,0,0,0,0,0,0,0,0},
+    {0,0,0,0,2,2,2,2,0,0,0,0},
+    {0,0,2,2,4,4,4,4,2,2,0,0},
+    {0,2,4,4,3,3,3,3,4,4,2,0},
+    {2,4,3,3,3,3,3,3,3,3,4,2},
+    {2,2,1,1,3,3,3,3,5,5,2,2},
+    {2,1,1,1,1,2,2,5,5,5,5,2},
+    {2,1,4,1,1,2,2,5,5,5,5,2},
+    {2,1,1,1,1,2,2,5,5,5,5,2},
+    {0,2,1,1,1,2,2,5,5,5,2,0},
+    {0,0,2,2,1,2,2,5,2,2,0,0},
+    {0,0,0,0,2,2,2,2,0,0,0,0},
+    {0,0,0,0,0,0,0,0,0,0,0,0}
 };
 unsigned char net_icon[12][12] = {
-    {0,0,0,1,1,1,1,1,1,0,0,0},
-    {0,0,1,3,3,2,2,3,2,1,0,0},
-    {0,1,3,3,2,2,3,3,3,2,1,0},
-    {1,3,3,2,2,2,2,3,3,2,2,1},
-    {1,2,2,2,3,3,2,2,2,2,2,1},
-    {1,2,2,3,3,3,3,2,2,3,2,1},
-    {1,2,2,2,3,3,2,2,3,3,2,1},
-    {1,2,3,2,2,2,2,2,3,2,2,1},
-    {0,1,3,3,2,2,2,2,2,2,1,0},
-    {0,0,1,2,2,2,3,3,2,1,0,0},
-    {0,0,0,1,1,1,1,1,1,0,0,0},
-    {0,0,0,0,0,0,0,0,0,0,0,0}
+    {0,0,0,0,3,3,3,3,0,0,0,0},
+    {0,0,3,3,4,4,4,2,3,3,0,0},
+    {0,3,4,4,2,2,2,2,2,2,3,0},
+    {3,4,2,1,1,1,1,1,1,2,2,3},
+    {3,2,1,1,4,4,1,1,1,1,2,3},
+    {3,2,1,4,4,2,2,1,1,1,2,3},
+    {3,2,1,1,2,2,1,1,1,1,2,3},
+    {3,2,1,1,1,1,1,1,5,5,2,3},
+    {3,5,2,1,1,1,1,5,5,5,5,3},
+    {0,3,5,2,2,2,5,5,5,5,3,0},
+    {0,0,3,3,5,5,5,5,3,3,0,0},
+    {0,0,0,0,3,3,3,3,0,0,0,0}
 };
 unsigned char synth_icon[12][12] = {
     {0,0,0,0,0,0,0,0,0,0,0,0},
@@ -397,16 +397,16 @@ unsigned char doom_icon[12][12] = {
 void disk_scanner();
 unsigned char disk_icon[12][12] = {
     {0,1,1,1,1,1,1,1,1,1,1,0},
-    {1,2,2,2,2,2,2,2,2,2,2,1},
-    {1,2,3,3,3,3,3,3,3,3,2,1},
-    {1,2,3,1,1,1,1,1,1,3,2,1},
-    {1,2,3,1,4,4,4,4,1,3,2,1},
-    {1,2,3,1,4,1,1,4,1,3,2,1},
-    {1,2,3,1,4,4,4,4,1,3,2,1},
-    {1,2,3,1,1,1,1,1,1,3,2,1},
-    {1,2,3,3,3,3,3,3,3,3,2,1},
-    {1,2,2,2,2,2,2,2,2,2,2,1},
-    {1,1,1,1,1,1,1,1,1,1,1,1},
+    {1,5,5,5,5,5,5,5,5,5,5,1},
+    {1,2,2,3,3,3,3,3,3,2,2,1},
+    {1,2,3,3,4,4,3,3,3,3,2,1},
+    {1,2,3,4,1,1,3,3,3,3,2,1},
+    {1,2,3,3,1,1,3,3,3,3,2,1},
+    {1,2,3,3,3,3,3,4,3,3,2,1},
+    {1,2,2,3,3,3,4,1,3,2,2,1},
+    {1,7,7,7,7,7,7,7,7,7,7,1},
+    {1,7,6,6,7,7,7,7,4,7,7,1},
+    {0,1,1,1,1,1,1,1,1,1,1,0},
     {0,0,0,0,0,0,0,0,0,0,0,0}
 };
 // const unsigned char max_font[] = {
@@ -1417,6 +1417,59 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
     }
 }
 int score = 0;
+void draw_pong_pad(int px, int py, int erase) {
+    for (int y = 0; y < pad_h; y++) {
+        int sy = py + y;
+        unsigned short bg = (sy < win2_y + 203) ? 0x0841 : ((sy < win2_y + 380) ? 0x10A2 : 0x1925);
+        for (int x = 0; x < pad_w; x++) {
+            int sx = px + x;
+            if (erase == 1) {
+                gfx_memory[sy * x_render + sx] = bg;
+            }
+            else {
+                if (y == 0 || y == pad_h - 1 || x == 0 || x == pad_w - 1) {
+                    gfx_memory[sy * x_render + sx] = 0xFF9E;
+                }
+                else if (y < 6) {
+                    gfx_memory[sy * x_render + sx] = 0xFA20;
+                }
+                else if (y < 14) {
+                    gfx_memory[sy * x_render + sx] = 0xD800;
+                }
+                else {
+                    gfx_memory[sy * x_render + sx] = 0x7800;
+                }
+            }
+        }
+    }
+}
+void draw_pong_ball(int bx, int by, int erase) {
+    for (int y = 0; y < ball_size; y++) {
+        int sy = by + y;
+        unsigned short bg = (sy < win2_y + 203) ? 0x0841 : ((sy < win2_y + 380) ? 0x10A2 : 0x1925);
+        for (int x = 0; x < ball_size; x++) {
+            int sx = bx + x;
+            if ((x == 0 || x == ball_size - 1) && (y == 0 || y == ball_size - 1)) {
+                continue;
+            }
+            if (erase == 1) {
+                gfx_memory[sy * x_render + sx] = bg;
+            }
+            else {
+                if (x >= 2 && x <= 3 && y >= 2 && y <= 3) {
+                    gfx_memory[sy * x_render + sx] = 0xFFFF;
+                }
+                else if (y > 5 || x > 5) {
+                    gfx_memory[sy * x_render + sx] = 0x0192;
+                }
+                else {
+                    gfx_memory[sy * x_render + sx] = 0x07FF;
+                }
+            }
+        }
+    }
+}
+
 void pong() {
         drag = 1;
         pong_opened = 1;
@@ -1431,6 +1484,8 @@ void pong() {
         render_win();
         int swin_x = 160;
         int swin_y = 172;
+        draw_pong_pad(pad_x, pad_y, 0);
+        draw_pong_ball(ball_x, ball_y, 0);
         print_string("Pong game - score: 0", 168, 183, 0x0000);
         print_string("Pong game - score: 0", 167, 182, 0xFFFF);
         update_screen();
@@ -1452,79 +1507,43 @@ void pong() {
                     break;
                 }
                 if (ascii_char == 'd' && pad_x <= 1020) {
-                    for (int x = 0; x < pad_w; x++) {
-                        for (int y = 0; y < pad_h; y++) {
-                            int screen_x = pad_x + x;
-                            int screen_y = pad_y + y;
-                            gfx_memory[screen_y * x_render + screen_x] = 0xF77D;
-                        }
-                    }
+                    draw_pong_pad(pad_x, pad_y, 1);
                     pad_x += 30;
-                    for (int x = 0; x < pad_w; x++) {
-                        for (int y = 0; y < pad_h; y++) {
-                            int screen_x = pad_x + x;
-                            int screen_y = pad_y + y;
-                            gfx_memory[screen_y * x_render + screen_x] = 0xF800;
-                        }
-                    }
+                    draw_pong_pad(pad_x, pad_y, 0);
                     sleep(12);
                     update_screen();
                 }
                 if (ascii_char == 'a' && pad_x >= 190) {
-                    for (int x = 0; x < pad_w; x++) {
-                        for (int y = 0; y < pad_h; y++) {
-                            int screen_x = pad_x + x;
-                            int screen_y = pad_y + y;
-                            gfx_memory[screen_y * x_render + screen_x] = 0xF77D;
-                        }
-                    }
+                    draw_pong_pad(pad_x, pad_y, 1);
                     pad_x -= 30;
-                    for (int x = 0; x < pad_w; x++) {
-                        for (int y = 0; y < pad_h; y++) {
-                            int screen_x = pad_x + x;
-                            int screen_y = pad_y + y;
-                            gfx_memory[screen_y * x_render + screen_x] = 0xF800;
-                        }
-                    }
+                    draw_pong_pad(pad_x, pad_y, 0);
                     sleep(12);
                     update_screen();
                 }
             }
             }
-            for (int x = 0; x < ball_size; x++) {
-                for (int y = 0; y < ball_size; y++) {
-                    gfx_memory[(ball_y + y) * x_render + (ball_x + x)] = 0xF77D;
-                }
-            }
+            draw_pong_ball(ball_x, ball_y, 1);
             ball_x += ball_dx;
             ball_y += ball_dy;
             if (ball_x < 170) {
                 ball_x = swin_x + 10;
                 ball_dx = -ball_dx;
-                play_sound(500);
-                sleep(100);
                 no_sound();
             }
             if (ball_x > 1090) {
                 ball_x = 1090;
                 ball_dx = -ball_dx;
-                play_sound(500);
-                sleep(100);
                 no_sound();
             }
             if (ball_y < swin_y + 30) {
                 ball_y = swin_y + 30;
                 ball_dy = -ball_dy;
-                play_sound(500);
-                sleep(100);
                 no_sound();
             }
             if (ball_y + ball_size >= pad_y && ball_y <= pad_y + pad_h) {
                 if (ball_x + ball_size >= pad_x && ball_x <= pad_x + pad_w) {
                     ball_y = pad_y - ball_size;
                     ball_dy = -ball_dy;
-                    play_sound(700);
-                    sleep(100);
                     no_sound();
                     collisions++;
                     score++;
@@ -1557,19 +1576,10 @@ void pong() {
                 ball_dx = 3;
                 ball_dy = 3;
                 draw_window();
-                play_sound(700);
-                sleep(100);
-                no_sound();
-                play_sound(300);
-                sleep(300);
                 no_sound();
                 break;
             }
-            for (int x = 0; x < ball_size; x++) {
-                for (int y = 0; y < ball_size; y++) {
-                    gfx_memory[(ball_y + y) * x_render + (ball_x + x)] = 0x03FF;
-                }
-            }
+            draw_pong_ball(ball_x, ball_y, 0);
             sleep(12);
             update_screen();
         }
@@ -2220,10 +2230,20 @@ void render_win() {
                 else if (y < end_y - 1) { gfx_memory[y * x_render + x] = 0xF77D; }
                 else { gfx_memory[y * x_render + x] = 0x0000; }
             }
-            else if (pong_opened == 1) {
-                if (y < end_y - 1) { gfx_memory[y * x_render + x] = 0xF77D; }
-                else { gfx_memory[y * x_render + x] = 0x0000; }
-            }
+    else if (pong_opened == 1) {
+        if (y < win2_y + 203) {
+            gfx_memory[y * x_render + x] = 0x0841;
+        }
+        else if (y < win2_y + 380) {
+            gfx_memory[y * x_render + x] = 0x10A2;
+        }
+        else if (y < end_y - 1) {
+            gfx_memory[y * x_render + x] = 0x1925;
+        }
+        else {
+            gfx_memory[y * x_render + x] = 0x0000;
+        }
+    }
             else if (synth_opened == 1) {
                 if (y < win2_y + 203) {
                     gfx_memory[y * x_render + x] = 0xA388;
@@ -3719,9 +3739,11 @@ void draw_pongbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int
             int screen_y = 464 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = pong_icon[y][x];
-                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xF800; }
-                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x03FF; }
-                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x0000; }
+                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xD800; }
+                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x05BF; }
+                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
+                else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFF9E; }
+                else if (pixel_type2 == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x7800; }
             }
         }
     }
@@ -3799,9 +3821,11 @@ void draw_tdbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int b
             int screen_y = 566 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = td_icon[y][x];
-                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x5EFF; }
-                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x0192; }
-                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x1C9F; }
+                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x1C9F; }
+                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
+                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x5EFF; }
+                else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFF; }
+                else if (pixel_type2 == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x0276; }
             }
         }
     }
@@ -3815,9 +3839,11 @@ void draw_netbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
             int screen_y = 586 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = net_icon[y][x];
-                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x0192; }
-                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x1C9F; }
-                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x07E0; }
+                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x035F; }
+                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x05BF; }
+                else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
+                else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFF; }
+                else if (pixel_type2 == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x0192; }
             }
         }
     }
@@ -3865,10 +3891,13 @@ void draw_diskbtn(int txt_pos_x, int txt_pos_y) {
             int screen_y = 646 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char px = disk_icon[y][x];
-                if (px == 1) gfx_memory[screen_y * x_render + screen_x] = 0x2104;
-                else if (px == 2) gfx_memory[screen_y * x_render + screen_x] = 0xAD55;
-                else if (px == 3) gfx_memory[screen_y * x_render + screen_x] = 0x07E0;
-                else if (px == 4) gfx_memory[screen_y * x_render + screen_x] = 0x07FF;
+                if (px == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
+                else if (px == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x31A6; }
+                else if (px == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x9CD3; }
+                else if (px == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFF; }
+                else if (px == 5) { gfx_memory[screen_y * x_render + screen_x] = 0xCE79; }
+                else if (px == 6) { gfx_memory[screen_y * x_render + screen_x] = 0x07E0; }
+                else if (px == 7) { gfx_memory[screen_y * x_render + screen_x] = 0x2104; }
             }
         }
     }
