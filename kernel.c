@@ -747,7 +747,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
         if (drag == 0) { //screensaver
             timer++;
         }
-        if (timer >= 6000 && scr == 1) {
+        if (timer >= 24000 && scr == 1) {
             screensaver();
         }
         else if (timer >= 120000 && scr == 0) {
@@ -2272,7 +2272,7 @@ void render_win() {
         else {
             print_string("Disk for read and write not found!", win2_x + 46, win2_y + 83, 0x9000);
         }
-        print_string("OS: maxOS v4.2 build 122127 (alpha)", win2_x + 10, win2_y + 98, 0x0000);
+        print_string("OS: maxOS v4.2 build 132106 (pre-release)", win2_x + 10, win2_y + 98, 0x0000);
         int up_m = uptime_sec / 60;
         int up_s = uptime_sec % 60;
         char up_m_str[10];
@@ -2434,14 +2434,16 @@ void render_win() {
             }
         }
     }
- else if (scan_opened == 1) {
-     print_string("Disk Benchmark", win2_x + 8, win2_y + 6, 0x0000);
-     print_string("Disk Benchmark", win2_x + 7, win2_y + 5, 0xFFFF);
-     if (was_scan == 1) {
-         print_string("Disk scanned already! Press Esc to close.", win2_x + 10, win2_y + 23, 0x0000);
-     }
+    else if (scan_opened == 1) {
+        print_string("Disk Benchmark", win2_x + 8, win2_y + 6, 0x0000);
+        print_string("Disk Benchmark", win2_x + 7, win2_y + 5, 0xFFFF);
+        if (was_scan == 1) {
+            print_string("Disk scanned already! Press Esc to close.", win2_x + 10, win2_y + 23, 0x0000);
+        }
+        else if (disk_exists == 0) {
+            print_string("Disk not found! Press ESC to close this window", win2_x + 10, win2_y + 23, 0x9000);
+        }
     }
-
 }
 }
 
