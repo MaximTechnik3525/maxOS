@@ -394,6 +394,21 @@ unsigned char doom_icon[12][12] = {
     {0,0,0,1,1,1,1,1,1,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0}
 };
+void disk_scanner();
+unsigned char disk_icon[12][12] = {
+    {0,1,1,1,1,1,1,1,1,1,1,0},
+    {1,2,2,2,2,2,2,2,2,2,2,1},
+    {1,2,3,3,3,3,3,3,3,3,2,1},
+    {1,2,3,1,1,1,1,1,1,3,2,1},
+    {1,2,3,1,4,4,4,4,1,3,2,1},
+    {1,2,3,1,4,1,1,4,1,3,2,1},
+    {1,2,3,1,4,4,4,4,1,3,2,1},
+    {1,2,3,1,1,1,1,1,1,3,2,1},
+    {1,2,3,3,3,3,3,3,3,3,2,1},
+    {1,2,2,2,2,2,2,2,2,2,2,1},
+    {1,1,1,1,1,1,1,1,1,1,1,1},
+    {0,0,0,0,0,0,0,0,0,0,0,0}
+};
 // const unsigned char max_font[] = {
 //     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00, // 32 (пробел)
 //     0x18,0x18,0x18,0x18,0x18,0x00,0x18,0x00, // 33 !
@@ -676,6 +691,8 @@ int star_z[120];
 int stars_inited = 0;
 void os_start(unsigned long multiboot_info_address, unsigned long magic);
 void update_starfield();
+int was_scan = 0;
+int scan_opened = 0;
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -931,12 +948,17 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                             draw_window();
                             load_elf(doom_elf_addr);
                         }
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 680 && menuOpened == 1)  {
+                            menuOpened = 0;
+                            draw_window();
+                            disk_scanner();
+                        }
                     }
-                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 1 && delta_x == 0 && delta_y == 0) {
+                    if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 1 && delta_x == 0 && delta_y == 0) {
                         exp_select = 0;
                         open_explorer();
                     }
-                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 0) {
+                    if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 0) {
                         if (exp_select == 0) {
                             prev_cursor();
                             for (int y = 0; y < 40; y++) {
@@ -1095,6 +1117,8 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         app_opened = 0;
                         was_ee = 0;
                         synth_opened = 0;
+                        scan_opened = 0;
+                        was_scan = 0;
                         draw_window();
                         //play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
                     }
@@ -1222,6 +1246,11 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                             draw_window();
                             load_elf(doom_elf_addr);
                         }
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 680 && menuOpened == 1)  {
+                            menuOpened = 0;
+                            draw_window();
+                            disk_scanner();
+                        }
                     }
                     if (ascii_char == '1' && synth_opened == 1) {
                         play_sound(100);
@@ -1345,11 +1374,11 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         system_delay++;
                         control_panel();
                     }
-                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
+                    if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
                         exp_select = 0;
                         open_explorer();
                     }
-                    if (pos_x <= 90 && pos_y <= 40 && menuOpened == 0 && drag == 0) {
+                    if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0) {
                         if (exp_select == 0) {
                             prev_cursor();
                             for (int y = 0; y < 40; y++) {
@@ -2386,6 +2415,14 @@ void render_win() {
             }
         }
     }
+ else if (scan_opened == 1) {
+     print_string("Disk Benchmark", win2_x + 8, win2_y + 6, 0x0000);
+     print_string("Disk Benchmark", win2_x + 7, win2_y + 5, 0xFFFF);
+     if (was_scan == 1) {
+         print_string("Disk scanned already! Press Esc to close.", win2_x + 10, win2_y + 23, 0x0000);
+     }
+    }
+
 }
 }
 
@@ -3151,6 +3188,130 @@ void cpu_win() {
     render_win();
 }
 
+void disk_scanner() {
+    drag = 1;
+    scan_opened = 1;
+    render_win();
+    print_string("Disk Benchmark", win2_x + 8, win2_y + 6, 0x0000);
+    print_string("Disk Benchmark", win2_x + 7, win2_y + 5, 0xFFFF);
+
+    if (disk_exists == 0) {
+        print_string("Disk not found! Press ESC to close this window", win2_x + 10, win2_y + 23, 0x9000);
+        update_screen();
+        return;
+    }
+    else {
+        print_string("Scanning 160 sectors (4995 - 5154)...", win2_x + 10, win2_y + 23, 0x0000);
+        print_string("Sectors: Green - good, Yellow - slow, Red - bad", win2_x + 10, win2_y + 38, 0x0000);
+
+        int grid_x = win2_x + 20;
+        int grid_y = win2_y + 68;
+        int cols = 20;
+        int rows = 8;
+        int box_w = 42;
+        int box_h = 26;
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                int bx = grid_x + c * (box_w + 4);
+                int by = grid_y + r * (box_h + 4);
+                for (int y = by; y < by + box_h; y++) {
+                    for (int x = bx; x < bx + box_w; x++) {
+                        if (y == by || y == by + box_h - 1 || x == bx || x == bx + box_w - 1) {
+                            gfx_memory[y * x_render + x] = 0x4A49;
+                        }
+                        else {
+                            gfx_memory[y * x_render + x] = 0xAD55;
+                        }
+                    }
+                }
+            }
+        }
+        update_screen();
+
+        unsigned short sector_buf[256];
+        unsigned int total_cycles = 0;
+        int good_cnt = 0;
+        int slow_cnt = 0;
+        int bad_cnt = 0;
+        for (int i = 0; i < rows * cols; i++) {
+            unsigned char st = inb(0x64);
+            if (st & 0x01) {
+                if (st & 0x20) {
+                    inb(0x60);
+                }
+                else {
+                    unsigned char sc = inb(0x60);
+                    if (sc == 0x01) {
+                        no_sound();
+                        drag = 0;
+                        scan_opened = 0;
+                        was_scan = 0;
+                        draw_window();
+                        return;
+                    }
+                }
+            }
+            unsigned int t1 = 0, t2 = 0;
+            __asm__ __volatile__("rdtsc" : "=a"(t1) : : "edx");
+            ata_read_sector(4995 + i, sector_buf);
+            __asm__ __volatile__("rdtsc" : "=a"(t2) : : "edx");
+            unsigned int diff = (t2 >= t1) ? (t2 - t1) : 10000;
+            total_cycles += (diff >> 10);
+            unsigned short block_col = 0x07E0;
+            unsigned char ata_err = inb(0x1F7);
+            if (ata_err & 0x21) {
+                block_col = 0xF800;
+                bad_cnt++;
+            }
+            else if (diff > 1500000) {
+                block_col = 0xFFE0;
+                slow_cnt++;
+            }
+            else {
+                good_cnt++;
+            }
+            int r = i / cols;
+            int c = i % cols;
+            int bx = grid_x + c * (box_w + 4);
+            int by = grid_y + r * (box_h + 4);
+
+            for (int y = by + 1; y < by + box_h - 1; y++) {
+                for (int x = bx + 1; x < bx + box_w - 1; x++) {
+                    gfx_memory[y * x_render + x] = block_col;
+                }
+            }
+
+            if (i % 4 == 0) {
+                play_sound(600 + (i * 3));
+                update_screen();
+                sleep(8);
+                no_sound();
+            }
+        }
+
+        char cycles_str[16], good_str[16], slow_str[16], bad_str[16];
+        int_str((int)(total_cycles / 1000), cycles_str);
+        int_str(good_cnt, good_str);
+        int_str(slow_cnt, slow_str);
+        int_str(bad_cnt, bad_str);
+
+        int res_y = grid_y + rows * (box_h + 4) + 18;
+        print_string("Benchmark complete! Read 80 KB (160 sectors).", win2_x + 20, res_y, 0x0320);
+        print_string("CPU Cycles spent (K):", win2_x + 20, res_y + 18, 0x0000);
+        print_string(cycles_str, win2_x + 152, res_y + 18, 0x0000);
+        print_string("Fast sectors:", win2_x + 20, res_y + 36, 0x0000);
+        print_string(good_str, win2_x + 104, res_y + 36, 0x0320);
+        print_string("Slow sectors:", win2_x + 150, res_y + 36, 0x0000);
+        print_string(slow_str, win2_x + 234, res_y + 36, 0x9400);
+        print_string("Bad sectors:", win2_x + 280, res_y + 36, 0x0000);
+        print_string(bad_str, win2_x + 358, res_y + 36, 0xF800);
+        print_string("Press Esc to close.", win2_x + 20, res_y + 60, 0x0000);
+        was_scan = 1;
+        update_screen();
+    }
+}
+
 void open_explorer() {
         drag = 1;
         explorer_opened = 1;
@@ -3676,6 +3837,24 @@ void draw_doombtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int
     print_string("DOOM (Shareware)", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("DOOM (Shareware)", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
+void draw_diskbtn(int txt_pos_x, int txt_pos_y) {
+    for (int y = 0; y < 12; y++) {
+        for (int x = 0; x < 12; x++) {
+            int screen_x = 4 + x;
+            int screen_y = 646 + y;
+            if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
+                unsigned char px = disk_icon[y][x];
+                if (px == 1) gfx_memory[screen_y * x_render + screen_x] = 0x2104;
+                else if (px == 2) gfx_memory[screen_y * x_render + screen_x] = 0xAD55;
+                else if (px == 3) gfx_memory[screen_y * x_render + screen_x] = 0x07E0;
+                else if (px == 4) gfx_memory[screen_y * x_render + screen_x] = 0x07FF;
+            }
+        }
+    }
+    print_string("Disk benchmark", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
+    print_string("Disk benchmark", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
+}
+
 void synth_app() {
     drag = 1;
     synth_opened = 1;
@@ -3925,6 +4104,7 @@ void draw_menu() {
     draw_netbtn(15, 570, 42, 12, 15, 570, 40, 10, 25, 572);
     draw_synthbtn(15, 590, 42, 12, 15, 590, 40, 10, 25, 592);
     draw_doombtn(15, 610, 42, 12, 15, 610, 40, 10, 25, 612);
+    draw_diskbtn(25, 632);
     if (theme == 3) {
         print_string("maxOS 4.2 Abrikos", 114, 361, 0x0000);
         print_string("maxOS 4.2 Abrikos", 113, 360, 0xFFFF);
