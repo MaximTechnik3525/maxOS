@@ -2194,11 +2194,13 @@ void execute_commands(char* str) {
     }
 }
 }
+char len_str[10];
 
 void render_win() {
     if (glitch == 0 && drag != 0) {
     int end_y = win2_y + win2_h;
     int end_x = win2_x + win2_w;
+    if (notepad_opened == 0) {
     for (int y = win2_y + 5; y < end_y + 5; y++) {
         for (int x = win2_x + 5; x < end_x + 5; x++) {
             if (((x + y) & 1) == 0 && x < x_render && y < 695) {
@@ -2230,7 +2232,8 @@ void render_win() {
                 else if (y < end_y - 1) { gfx_memory[y * x_render + x] = 0xF77D; }
                 else { gfx_memory[y * x_render + x] = 0x0000; }
             }
-    else if (pong_opened == 1) {
+        }
+    if (pong_opened == 1) {
         if (y < win2_y + 203) {
             gfx_memory[y * x_render + x] = 0x0841;
         }
@@ -2307,9 +2310,54 @@ void render_win() {
         pci_scan(win2_x + 10, win2_y + 128);
     }
     else if (notepad_opened == 1) {
-        print_string("F1 to save and run, F2 to save and exit, F3 to preview file, Esc to exit without saving.", win2_x + 10, win2_y + 463, 0x0000);
-        print_string("Press shift + F1/F2/F3/F4/F5 to change text color.", win2_x + 10, win2_y + 478, 0x0000);
-        print_string("To make app write '#app#', then other commands.", win2_x + 10, win2_y + 493, 0x0000);
+        for (int y = win2_y; y < end_y; y++) {
+            unsigned short bg = get_bg_color(y);
+            for (int x = win2_x; x < end_x; x++) {
+                gfx_memory[y * x_render + x] = bg;
+            }
+        }
+        for (int y = win2_y + 5; y < end_y + 5; y++) {
+        for (int x = win2_x + 5; x < end_x + 5; x++) {
+            if (((x + y) & 1) == 0 && x < x_render && y < 695) {
+                gfx_memory[y * x_render + x] = 0x0841;
+            }
+        }
+    }
+    for (int y = win2_y; y < end_y; y++) {
+        for (int x = win2_x; x < end_x; x++) {
+            if ((y > win2_y + 410 && y < win2_y + 425) && (x > win2_x + 280 && x < win2_x + 430) && explorer_opened == 1) { continue; }
+            else {
+            if (y == win2_y || x == win2_x || x == end_x - 1 || y == end_y - 1) {
+                gfx_memory[y * x_render + x] = 0xC618;
+                continue;
+            }
+            if (y < win2_y + 8) { 
+                if (((x + y) & 1) == 0) { gfx_memory[y * x_render + x] = 0x5AEB; }
+                else { continue; } 
+            }
+            else if (y < win2_y + 15) { 
+                if (((x + y) & 1) == 0) { gfx_memory[y * x_render + x] = 0x10A2; }
+                else { continue; }
+            }
+            else if (y < win2_y + 43 && explorer_opened == 1) { 
+                gfx_memory[y * x_render + x] = 0x7BEF; 
+            }
+            else if (pong_opened != 1 && synth_opened != 1) {
+                if (y < win2_y + 203) { gfx_memory[y * x_render + x] = 0xFF9E; }
+                else if (y < end_y - 1) { gfx_memory[y * x_render + x] = 0xF77D; }
+                else { gfx_memory[y * x_render + x] = 0x0000; }
+            }
+        }
+    }
+}
+        print_string("[F1] - Save and run, [F2] - Save and exit, [F3] - Preview file, [ESC] - Exit without saving", win2_x + 10, win2_y + 463, 0x0000);
+        print_string("Shift + [F1-F5] - Change text color, Shift + [BACKSPACE] - Clear all", win2_x + 10, win2_y + 478, 0x0000);
+        print_string("To create an app, start with '#app#'", win2_x + 10, win2_y + 493, 0x0000);
+        int_str(textid, len_str);
+        print_string(len_str, 1041, 183, 0x0000);
+        print_string(len_str, 1040, 182, 0xFFFF);
+        print_string("/ 509 b", 1066, 183, 0x0000);
+        print_string("/ 509 b", 1065, 182, 0xFFFF);
     }
     else if (explorer_opened == 1) {
         print_string("Explorer: F to format, Esc to close, 1-0 to open the file.", win2_x + 8, win2_y + 6, 0x0000);
@@ -2685,6 +2733,12 @@ void filew() {
                         print_string(ftext, 170, 200, text_col);
                         update_screen();
                     }
+                }
+                if (ascii_char == 'B' && shift_p == 1) {
+                    textid = 0;
+                    enter_counter = 0;
+                    symbols_counter = 0;
+                    ftext[0] = '\0';
                 }
                 if (shift_p == 1 && ascii_char != '00') {
                     if (symbols_counter < 70 && textid < 509) {
