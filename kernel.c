@@ -2126,6 +2126,12 @@ void execute_commands(char* str) {
             draw_window();
             continue;
         }
+        else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '2' && str[i+3] == '1') {
+            i += 4;
+            theme = 21;
+            draw_window();
+            continue;
+        }
         else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '1') {
             i += 3;
             theme = 1;
