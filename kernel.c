@@ -1698,12 +1698,14 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
                 if (ascii_char == 'd' && was_so_d == 0) {
                     so_screen = 0;
                     was_so_d = 1;
+                    was_so_e = 0;
                     print_string("Startup and off screens disabled", 274, 75, 0xFFFF);
                     update_screen();
                 }
                 if (ascii_char == 'e' && was_so_e == 0) {
                     so_screen = 1;
                     was_so_e = 1;
+                    was_so_d = 0;
                     print_string("Startup and off screens enabled", 268, 90, 0xFFFF);
                     update_screen();
                 }
