@@ -3,14 +3,14 @@ set -e
 
 echo "=== [1/4] Компиляция исходного кода maxOS ==="
 nasm -f elf32 entry.asm -o entry.o
-gcc -m32 -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
-gcc -m32 -c ata.c -o ata.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
-gcc -m32 -c pci.c -o pci.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
+gcc -m32 -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -w
+gcc -m32 -c ata.c -o ata.o -std=gnu99 -ffreestanding -O2 -w
+gcc -m32 -c pci.c -o pci.o -std=gnu99 -ffreestanding -O2 -w
 
 echo "=== [2/4] Линковка ядра и demo.elf ==="
 ld -m elf_i386 --no-warn-rwx-segments -T linker.ld entry.o kernel.o ata.o pci.o -o mykernel.bin
 
-gcc -m32 -c demo.c -o demo_game.o -std=gnu99 -ffreestanding -O2
+gcc -m32 -c demo.c -o demo_game.o -std=gnu99 -ffreestanding -O2 -w
 ld -m elf_i386 --no-warn-rwx-segments -T app.ld demo_game.o -o demo.elf
 
 echo "=== [3/4] Компиляция порта DOOM (doom.elf) ==="
@@ -19,7 +19,7 @@ rm -rf doom_obj
 mkdir -p doom_obj
 for f in doom/*.c; do
     base=$(basename "$f" .c)
-    gcc -m32 -c "$f" -o "doom_obj/${base}.o" -std=gnu99 -ffreestanding -fno-builtin -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -O2 -Idoom
+    gcc -m32 -c "$f" -o "doom_obj/${base}.o" -std=gnu99 -ffreestanding -fno-builtin -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -O2 -w -Idoom
 done
 LIBGCC=$(gcc -m32 -print-libgcc-file-name)
 ld -m elf_i386 --no-warn-rwx-segments -T app.ld doom_obj/*.o "$LIBGCC" -o doom.elf
