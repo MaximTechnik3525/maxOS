@@ -693,6 +693,9 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic);
 void update_starfield();
 int was_scan = 0;
 int scan_opened = 0;
+int so_screen = 1;
+int was_so_d = 0;
+int was_so_e = 0;
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -1672,6 +1675,8 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     print_string("Graphics initialized! 1280x720x16 mode working!", 10, 30, 0xFFFF);
     print_string("Press [1] to scan disk (may cause issues)", 10, 45, 0xFFFF);
     print_string("Press [2] to skip disk scan (without ATA driver)", 10, 60, 0xFFFF);
+    print_string("Press [D] to disable start and off screen", 10, 75, 0xFFFF);
+    print_string("Press [E] to enable start and off screen", 10, 90, 0xFFFF);
     update_screen();
     int choice = 0;
     while (1) {
@@ -1681,14 +1686,26 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             if (scan_code < 0x80) {
                 char ascii_char = scan_code_to_ascii(scan_code);
                 if (ascii_char == '1') {
-                    print_string("Disk scan is starting...", 10, 75, 0xFFFF);
+                    print_string("Disk scan is starting...", 10, 105, 0xFFFF);
                     choice = 1;
                     break;
                 }
                 if (ascii_char == '2') {
-                    print_string("Disk scan skiped!", 10, 75, 0xFFFF);
+                    print_string("Disk scan skiped!", 10, 105, 0xFFFF);
                     choice = 0;
                     break;
+                }
+                if (ascii_char == 'd' && was_so_d == 0) {
+                    so_screen = 0;
+                    was_so_d = 1;
+                    print_string("Startup and off screens disabled", 274, 75, 0xFFFF);
+                    update_screen();
+                }
+                if (ascii_char == 'e' && was_so_e == 0) {
+                    so_screen = 1;
+                    was_so_e = 1;
+                    print_string("Startup and off screens enabled", 268, 90, 0xFFFF);
+                    update_screen();
                 }
             }
         }
@@ -1708,14 +1725,14 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             }
         }
         sleep(100);
-        print_string("Disk drive has been scanned and found!", 10, 90, 0xFFFF);
+        print_string("Disk drive has been scanned and found!", 10, 120, 0xFFFF);
         update_screen();
     }
     else {
         disk_exists = 0;
         sectors = 5000;
         sleep(100);
-        print_string("Disk drive doesn't found!", 10, 90, 0xFFFF);
+        print_string("Disk drive doesn't found!", 10, 120, 0xFFFF);
         update_screen();
     }
     }
@@ -1723,13 +1740,15 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
         disk_exists = 0;
         sectors = 5000;
         sleep(100);
-        print_string("Disk scan skiped by user. maxFS2 disabled.", 10, 90, 0xFFFF);
+        print_string("Disk scan skiped by user. maxFS2 disabled.", 10, 120, 0xFFFF);
         update_screen();
     }
     init_mouse();
     sleep(100);
-    print_string("Mouse initializing complete!", 10, 105, 0xFFFF);
+    print_string("Mouse initializing complete!", 10, 135, 0xFFFF);
     update_screen();
+    sleep(1300);
+    if (so_screen == 1) {
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         for (int x = 0; x < x_render; x++) {
@@ -1737,7 +1756,6 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             gfx_memory[row_offset + x] = row_color3;
         }
     }
-    sleep (1000);
     for (int y = 0; y < y_render; y++) {
         for (int x = 0; x < x_render; x++) {
             if (((x + y) & 1) == 0) { gfx_memory[y * x_render + x] = 0x1000; }
@@ -1765,6 +1783,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     print_string("By MaximTechnik3525", 10, 15, 0xFFFF);
     update_screen();
     sleep(700);
+    }
     char rp[11];
     read(5012, rp);
     if (rp[0] != '\0') {
@@ -3499,6 +3518,7 @@ void sleep(unsigned int ms) {
 void outw(unsigned short port, unsigned short val) { __asm__ volatile("outw %0, %1" : : "a"(val), "Nd"(port)); }
 void shutdown() {
     drag = 2;
+    if (so_screen == 1) {
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         for (int x = 0; x < x_render; x++) {
@@ -3531,6 +3551,7 @@ void shutdown() {
     print_string("maxOS is shutting down...", 575, 420, 0xF800);
     update_screen();
     sleep(700);
+    }
     outw(0xB004, 0x2000);
     outw(0x604, 0x2000);
     outw(0x4004, 0x3400);
@@ -3540,6 +3561,7 @@ void shutdown() {
 }
 void reboot() {
     drag = 2;
+    if (so_screen == 1) {
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         for (int x = 0; x < x_render; x++) {
@@ -3572,6 +3594,7 @@ void reboot() {
     print_string("maxOS is rebooting...", 580, 420, 0xF800);
     update_screen();
     sleep(700);
+    }
     outb(0x64, 0xFE);
     volatile unsigned long long idt_pointer = 0;
     __asm__ __volatile__("lidt %0" : : "m" (idt_pointer));
