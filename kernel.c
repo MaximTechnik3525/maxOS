@@ -394,6 +394,20 @@ unsigned char doom_icon[12][12] = {
     {0,0,0,1,1,1,1,1,1,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0}
 };
+unsigned char calc_icon[12][12] = {
+    {0,1,1,1,1,1,1,1,1,1,1,0},
+    {1,5,5,5,5,5,5,5,5,5,5,1},
+    {1,2,3,3,3,3,3,3,3,3,2,1},
+    {1,2,3,4,4,4,4,4,4,3,2,1},
+    {1,2,2,2,2,2,2,2,2,2,2,1},
+    {1,2,4,4,2,4,4,2,6,6,2,1},
+    {1,2,2,2,2,2,2,2,2,2,2,1},
+    {1,2,4,4,2,4,4,2,6,6,2,1},
+    {1,2,2,2,2,2,2,2,2,2,2,1},
+    {1,2,4,4,2,4,4,2,6,6,2,1},
+    {0,1,1,1,1,1,1,1,1,1,1,0},
+    {0,0,0,0,0,0,0,0,0,0,0,0}
+};
 void disk_scanner();
 unsigned char disk_icon[12][12] = {
     {0,1,1,1,1,1,1,1,1,1,1,0},
@@ -953,10 +967,15 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                             draw_window();
                             load_elf(doom_elf_addr);
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 680 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 660 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             disk_scanner();
+                        }
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 660 && pos_y <= 680 && menuOpened == 1)  {
+                            menuOpened = 0;
+                            draw_window();
+                            calc();
                         }
                     }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 1 && delta_x == 0 && delta_y == 0) {
@@ -1251,10 +1270,15 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                             draw_window();
                             load_elf(doom_elf_addr);
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 680 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 660 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             disk_scanner();
+                        }
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 660 && pos_y <= 680 && menuOpened == 1)  {
+                            menuOpened = 0;
+                            draw_window();
+                            calc();
                         }
                     }
                     if (ascii_char == '1' && synth_opened == 1) {
@@ -2959,7 +2983,7 @@ void draw_calc(char* expr, char* res) {
     print_string(expr, win2_x + 105, win2_y + 40, 0xFFFF);
     print_string("Result:", win2_x + 30, win2_y + 66, 0x07E0);
     print_string(res, win2_x + 82, win2_y + 66, 0x07FF);
-    print_string("[0-9] - Digits, [+ - * /] - Operators, [ENTER] - Calculate, [BACKSPACE] - Erase, [ESC] - Exit", win2_x + 20, win2_y + 112, 0x0000);
+    print_string("[0-9] - Digits, [+ - * /] - Operators, [ENTER] - Calculate, [BACKSPACE] - Erase, [C] - Clear all, [ESC] - Exit", win2_x + 20, win2_y + 112, 0x0000);
     update_screen();
 }
 void calc() {
@@ -2998,6 +3022,13 @@ void calc() {
                         expr[idx] = '\0';
                         draw_calc(expr, res);
                     }
+                }
+                if (ch == 'c') {
+                    idx = 0;
+                    expr[0] = '\0';
+                    res[0] = '0';
+                    res[1] = '\0';
+                    draw_calc(expr, res);
                 }
                 if (ch == '\E') {
                     int a = 0; int b = 0; int i = 0; int neg_a = 0; int neg_b = 0;
@@ -4162,7 +4193,25 @@ void draw_diskbtn(int txt_pos_x, int txt_pos_y) {
     print_string("Disk benchmark", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Disk benchmark", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-
+void draw_calcbtn(int txt_pos_x, int txt_pos_y) {
+    for (int y = 0; y < 12; y++) {
+        for (int x = 0; x < 12; x++) {
+            int screen_x = 4 + x;
+            int screen_y = 666 + y;
+            if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
+                unsigned char px = calc_icon[y][x];
+                if (px == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
+                else if (px == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x5AEB; }
+                else if (px == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x0841; }
+                else if (px == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFF; }
+                else if (px == 5) { gfx_memory[screen_y * x_render + screen_x] = 0xCE79; }
+                else if (px == 6) { gfx_memory[screen_y * x_render + screen_x] = 0xFD20; }
+            }
+        }
+    }
+    print_string("Calculator", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
+    print_string("Calculator", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
+}
 void synth_app() {
     drag = 1;
     synth_opened = 1;
@@ -4413,6 +4462,7 @@ void draw_menu() {
     draw_synthbtn(15, 590, 42, 12, 15, 590, 40, 10, 25, 592);
     draw_doombtn(15, 610, 42, 12, 15, 610, 40, 10, 25, 612);
     draw_diskbtn(25, 632);
+    draw_calcbtn(25, 652);
     if (theme == 3) {
         print_string("maxOS 4.2 Abrikos", 114, 361, 0x0000);
         print_string("maxOS 4.2 Abrikos", 113, 360, 0xFFFF);
