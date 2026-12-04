@@ -1700,6 +1700,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
                     was_so_d = 1;
                     was_so_e = 0;
                     print_string("Startup and off screens disabled", 274, 75, 0xFFFF);
+                    print_string("Startup and off screens enabled", 268, 90, 0x0000);
                     update_screen();
                 }
                 if (ascii_char == 'e' && was_so_e == 0) {
@@ -1707,6 +1708,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
                     was_so_e = 1;
                     was_so_d = 0;
                     print_string("Startup and off screens enabled", 268, 90, 0xFFFF);
+                    print_string("Startup and off screens disabled", 274, 75, 0x0000);
                     update_screen();
                 }
             }
