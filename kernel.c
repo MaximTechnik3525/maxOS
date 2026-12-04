@@ -696,6 +696,8 @@ int scan_opened = 0;
 int so_screen = 1;
 int was_so_d = 0;
 int was_so_e = 0;
+void draw_calc(char* expr, char* res);
+void calc();
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -2939,6 +2941,150 @@ void power() {
     render_win();
 }
 
+void draw_calc(char* expr, char* res) {
+    render_win();
+    print_string("Calculator", win2_x + 8, win2_y + 6, 0x0000);
+    print_string("Calculator", win2_x + 7, win2_y + 5, 0xFFFF);
+    for (int y = win2_y + 28; y < win2_y + 92; y++) {
+        for (int x = win2_x + 20; x < win2_x + win2_w - 20; x++) {
+            if (y == win2_y + 28 || y == win2_y + 91 || x == win2_x + 20 || x == win2_x + win2_w - 21) {
+                gfx_memory[y * x_render + x] = 0x07FF;
+            }
+            else {
+                gfx_memory[y * x_render + x] = 0x0841;
+            }
+        }
+    }
+    print_string("Expression:", win2_x + 30, win2_y + 40, 0xCE79);
+    print_string(expr, win2_x + 105, win2_y + 40, 0xFFFF);
+    print_string("Result:", win2_x + 30, win2_y + 66, 0x07E0);
+    print_string(res, win2_x + 82, win2_y + 66, 0x07FF);
+    print_string("[0-9] - Digits, [+ - * /] - Operators, [ENTER] - Calculate, [BACKSPACE] - Erase, [ESC] - Exit", win2_x + 20, win2_y + 112, 0x0000);
+    update_screen();
+}
+void calc() {
+    drag = 1;
+    char expr[32] = {0};
+    char res[32] = "0";
+    int idx = 0;
+    int sh = 0;
+    draw_calc(expr, res);
+    while (1) {
+        unsigned char st = inb(0x64);
+        if (st & 0x01) {
+            if (st & 0x20) {
+                inb(0x60);
+                continue;
+            }
+            unsigned char sc = inb(0x60);
+            if (sc == 0x2A || sc == 0x36) {
+                sh = 1;
+                continue;
+            }
+            if (sc == 0xAA || sc == 0xB6) {
+                sh = 0;
+                continue;
+            }
+            if (sc < 0x80) {
+                char ch = scan_code_to_ascii(sc);
+                if (ch == 'E') {
+                    drag = 0;
+                    draw_window();
+                    break;
+                }
+                if (ch == 'B') {
+                    if (idx > 0) {
+                        idx--;
+                        expr[idx] = '\0';
+                        draw_calc(expr, res);
+                    }
+                }
+                if (ch == '\E') {
+                    int a = 0; int b = 0; int i = 0; int neg_a = 0; int neg_b = 0;
+                    char op = 0;
+                    if (expr[i] == '-') {
+                        neg_a = 1;
+                        neg_b = 0;
+                        i++;
+                    }
+                    while (expr[i] >= '0' && expr[i] <= '9') {
+                        a = a * 10 + (expr[i] - '0');
+                        i++;
+                    }
+                    if (neg_a) {
+                        a = -a;
+                    }
+                    if (expr[i] == '+' || expr[i] == '-' || expr[i] == '*' || expr[i] == '/') {
+                        op = expr[i];
+                        i++;
+                    }
+                    if (expr[i] == '-') {
+                        neg_b = 1;
+                        i++;
+                    }
+                    while (expr[i] >= '0' && expr[i] <= '9') {
+                        b = b * 10 + (expr[i] - '0');
+                        i++;
+                    }
+                    if (neg_b) {
+                        b = -b;
+                    }
+                    int ans = a;
+                    int div_zero = 0;
+                    if (op == '+') {
+                        ans = a + b;
+                    }
+                    else if (op == '-') {
+                        ans = a - b;
+                    }
+                    else if (op == '*') {
+                        ans = a * b;
+                    }
+                    else if (op == '/') {
+                        if (b == 0) {
+                            div_zero = 1;
+                        }
+                        else {
+                            ans = a / b;
+                        }
+                    }
+                    if (div_zero == 1) {
+                        draw_calc(expr, "Error: Division by zero!");
+                    }
+                    else {
+                        if (ans < 0) {
+                            res[0] = '-';
+                            int_str(-ans, &res[1]);
+                        }
+                        else {
+                            int_str(ans, res);
+                        }
+                        draw_calc(expr, res);
+                    }
+                }
+                else if (idx < 28) {
+                    char add = 0;   
+                    if (sh == 1 && ch == '=') {
+                        add = '+';
+                    }
+                    else if (sh == 1 && ch == '8') {
+                        add = '*';
+                    }
+                    else if (sh == 0 && ((ch >= '0' && ch <= '9') || ch == '-' || ch == '/')) {
+                        add = ch;
+                    }
+                    if (add != 0) {
+                        expr[idx++] = add;
+                        expr[idx] = '\0';
+                        draw_calc(expr, res);
+                    }
+                }
+            }
+        }
+        sleep(5);
+    }
+}
+
 const int sin_tab[64] = {
     0, 25, 50, 74, 98, 121, 142, 162, 180, 197, 212, 225, 236, 245, 251, 255,
     256, 255, 251, 245, 236, 225, 212, 197, 180, 162, 142, 121, 98, 74, 50, 25,
@@ -2947,7 +3093,30 @@ const int sin_tab[64] = {
 };
 int fast_sin(int angle) { return sin_tab[angle & 63]; }
 int fast_cos(int angle) { return sin_tab[(angle + 16) & 63]; }
-
+unsigned short get_cube_color() {
+    if (theme == 1)  return 0x0112;
+    if (theme == 2)  return 0xC800;
+    if (theme == 3)  return 0xB269;
+    if (theme == 4)  return 0x3186;
+    if (theme == 5)  return 0x032F;
+    if (theme == 6)  return 0x0320;
+    if (theme == 7)  return 0x90A8;
+    if (theme == 8)  return 0xB300;
+    if (theme == 9)  return 0x7800;
+    if (theme == 10) return 0x10A2;
+    if (theme == 11) return 0x0276;
+    if (theme == 12) return 0x8010;
+    if (theme == 13) return 0x0400;
+    if (theme == 14) return 0x5812;
+    if (theme == 15) return 0xA012;
+    if (theme == 16) return 0x9000;
+    if (theme == 17) return 0x036A;
+    if (theme == 18) return 0xA180;
+    if (theme == 19) return 0x0192;
+    if (theme == 20) return 0x04B0;
+    if (theme == 21) return 0xD800;
+    return 0x0112;
+}
 void draw_line_3d(int x0, int y0, int x1, int y1, unsigned short color) {
     int dx = x1 > x0 ? x1 - x0 : x0 - x1;
     int sx = x0 < x1 ? 1 : -1;
@@ -2955,8 +3124,10 @@ void draw_line_3d(int x0, int y0, int x1, int y1, unsigned short color) {
     int sy = y0 < y1 ? 1 : -1;
     int err = dx + dy;
     while (1) {
-        if (x0 >= win2_x + 2 && x0 < win2_x + win2_w - 2 && y0 >= win2_y + 16 && y0 < win2_y + win2_h - 2) {
+        if (x0 >= win2_x + 2 && x0 < win2_x + win2_w - 3 && y0 >= win2_y + 16 && y0 < win2_y + win2_h - 3) {
             gfx_memory[y0 * x_render + x0] = color;
+            gfx_memory[y0 * x_render + (x0 + 1)] = color;
+            gfx_memory[(y0 + 1) * x_render + x0] = color;
         }
         if (x0 == x1 && y0 == y1) { break; }
         int e2 = 2 * err;
@@ -3029,7 +3200,7 @@ void cube_app() {
                 gfx_memory[y * x_render + x] = bg;
             }
         }
-        draw_3d_cube(win2_x + (win2_w / 2), win2_y + (win2_h / 2) + 10, cube_size, ax, ay, 0x0112);
+        draw_3d_cube(win2_x + (win2_w / 2), win2_y + (win2_h / 2) + 10, cube_size, ax, ay, get_cube_color());
         ax = (ax + 1) & 63;
         ay = (ay + 1) & 63;
         update_screen();
