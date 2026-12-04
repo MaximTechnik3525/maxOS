@@ -243,32 +243,32 @@ unsigned char effect_icon[12][12] = {
     {0,0,0,0,2,2,2,2,0,0,0,0},
 };
 unsigned char td_icon[12][12] = {
-    {0,0,0,0,2,2,2,2,0,0,0,0},
-    {0,0,2,2,4,4,4,4,2,2,0,0},
-    {0,2,4,4,3,3,3,3,4,4,2,0},
-    {2,4,3,3,3,3,3,3,3,3,4,2},
-    {2,2,1,1,3,3,3,3,5,5,2,2},
-    {2,1,1,1,1,2,2,5,5,5,5,2},
-    {2,1,4,1,1,2,2,5,5,5,5,2},
-    {2,1,1,1,1,2,2,5,5,5,5,2},
-    {0,2,1,1,1,2,2,5,5,5,2,0},
-    {0,0,2,2,1,2,2,5,2,2,0,0},
-    {0,0,0,0,2,2,2,2,0,0,0,0},
-    {0,0,0,0,0,0,0,0,0,0,0,0}
+    {0,0,0,0,0,2,2,0,0,0,0,0},
+    {0,0,0,0,2,4,4,2,0,0,0,0},
+    {0,0,0,2,4,3,1,1,2,0,0,0},
+    {0,0,2,4,3,3,1,1,5,2,0,0},
+    {0,2,4,3,3,3,1,1,5,5,2,0},
+    {2,4,3,3,3,3,1,1,5,5,5,2},
+    {2,3,3,3,3,3,1,1,5,5,5,2},
+    {0,2,3,3,3,1,1,5,5,5,2,0},
+    {0,0,2,3,3,1,5,5,5,2,0,0},
+    {0,0,0,2,3,1,5,5,2,0,0,0},
+    {0,0,0,0,2,5,5,2,0,0,0,0},
+    {0,0,0,0,0,2,2,0,0,0,0,0}
 };
 unsigned char net_icon[12][12] = {
-    {0,0,0,0,3,3,3,3,0,0,0,0},
-    {0,0,3,3,4,4,4,2,3,3,0,0},
-    {0,3,4,4,2,2,2,2,2,2,3,0},
-    {3,4,2,1,1,1,1,1,1,2,2,3},
-    {3,2,1,1,4,4,1,1,1,1,2,3},
-    {3,2,1,4,4,2,2,1,1,1,2,3},
-    {3,2,1,1,2,2,1,1,1,1,2,3},
-    {3,2,1,1,1,1,1,1,5,5,2,3},
-    {3,5,2,1,1,1,1,5,5,5,5,3},
-    {0,3,5,2,2,2,5,5,5,5,3,0},
-    {0,0,3,3,5,5,5,5,3,3,0,0},
-    {0,0,0,0,3,3,3,3,0,0,0,0}
+    {0,0,0,3,3,3,3,3,3,0,0,0},
+    {0,3,3,4,4,4,4,4,4,3,3,0},
+    {3,4,4,2,2,2,2,2,2,4,4,3},
+    {3,2,3,3,3,3,3,3,3,3,2,3},
+    {0,3,0,3,4,4,4,4,3,0,3,0},
+    {0,0,3,4,1,1,1,1,4,3,0,0},
+    {0,0,3,1,3,3,3,3,1,3,0,0},
+    {0,0,0,3,0,4,4,0,3,0,0,0},
+    {0,0,0,0,3,4,4,3,0,0,0,0},
+    {0,0,0,3,5,1,1,5,3,0,0,0},
+    {0,0,3,5,5,5,5,5,5,3,0,0},
+    {0,0,3,3,3,3,3,3,3,3,0,0}
 };
 unsigned char synth_icon[12][12] = {
     {0,0,0,0,0,0,0,0,0,0,0,0},
@@ -3821,11 +3821,11 @@ void draw_tdbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int b
             int screen_y = 566 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = td_icon[y][x];
-                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x1C9F; }
+                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x04DF; }
                 else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
                 else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x5EFF; }
                 else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFF; }
-                else if (pixel_type2 == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x0276; }
+                else if (pixel_type2 == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x0254; }
             }
         }
     }
@@ -3839,11 +3839,11 @@ void draw_netbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
             int screen_y = 586 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = net_icon[y][x];
-                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x035F; }
-                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x05BF; }
+                if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x05BF; }
+                else if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0x5EFF; }
                 else if (pixel_type2 == 3) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
                 else if (pixel_type2 == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFF; }
-                else if (pixel_type2 == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x0192; }
+                else if (pixel_type2 == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x0254; }
             }
         }
     }
