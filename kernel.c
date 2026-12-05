@@ -711,6 +711,12 @@ int so_screen = 1;
 int was_so_d = 0;
 int was_so_e = 0;
 int night_light = 0;
+int matrix_rain = 0;
+int mat_y[80];
+int mat_speed[80];
+int mat_inited = 0;
+int mat_tick = 0;
+void update_matrix();
 void draw_calc(char* expr, char* res);
 void calc();
 unsigned short get_bg_color(int y) {
@@ -758,6 +764,11 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
         if (glitch == 1) { //glitch effect
             glitchvoid();
             update_screen();
+        }
+        if (matrix_rain == 1 && drag == 0 && menuOpened == 0 && glitch == 0) {
+            prev_cursor();
+            update_matrix();
+            draw_cursor(pos_x, pos_y);
         }
         if (starfield == 1 && drag == 0 && menuOpened == 0 && glitch == 0) {
             prev_cursor();
@@ -1431,6 +1442,14 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         draw_window();
                         control_panel();
                     }
+                    if (shift == 1 && panel_opened == 1 && ascii_char == 'k' && matrix_rain == 0) {
+                        matrix_rain = 1;
+                        control_panel();
+                    }
+                    if (shift == 1 && panel_opened == 1 && ascii_char == 'l' && matrix_rain == 1) {
+                        matrix_rain = 0;
+                        control_panel();
+                    }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
                         exp_select = 0;
                         open_explorer();
@@ -1510,6 +1529,66 @@ void draw_pong_ball(int bx, int by, int erase) {
                 else {
                     gfx_memory[sy * x_render + sx] = 0x07FF;
                 }
+            }
+        }
+    }
+}
+
+void update_matrix() {
+    char word[5] = {'M', 'A', 'X', 'O', 'S'};
+    if (mat_inited == 0) {
+        unsigned int seed = 0x1337C0DE;
+        for (int i = 0; i < 80; i++) {
+            seed = seed * 1103515245 + 12345;
+            mat_y[i] = ((int)((seed >> 16) % 65)) * 10;
+            seed = seed * 1103515245 + 12345;
+            mat_speed[i] = (int)((seed >> 16) % 5);
+        }
+        mat_inited = 1;
+    }
+    mat_tick++;
+    if (mat_tick < 40) {
+        return;
+    }
+    mat_tick = 0;
+    for (int i = 0; i < 80; i++) {
+        int sx = i * 16 + 4;
+        int tail_y = mat_y[i] - 50;
+        if (tail_y < 0) {
+            tail_y += 660;
+        }
+        if (tail_y >= 0 && tail_y < 660) {
+            if (!(sx < 115 && tail_y < 45)) {
+                for (int dy = 0; dy < 8; dy++) {
+                    unsigned short bg = get_bg_color(tail_y + dy);
+                    for (int dx = 0; dx < 8; dx++) {
+                        gfx_memory[(tail_y + dy) * x_render + (sx + dx)] = bg;
+                    }
+                }
+            }
+        }
+        int prev_y = mat_y[i];
+        int prev_idx = ((prev_y / 10) + mat_speed[i]) % 5;
+        if (prev_y >= 0 && prev_y < 660) {
+            if (!(sx < 115 && prev_y < 45)) {
+                for (int dy = 0; dy < 8; dy++) {
+                    unsigned short bg = get_bg_color(prev_y + dy);
+                    for (int dx = 0; dx < 8; dx++) {
+                        gfx_memory[(prev_y + dy) * x_render + (sx + dx)] = bg;
+                    }
+                }
+                draw_char(word[prev_idx], sx, prev_y, 0x07E0);
+            }
+        }
+        mat_y[i] += 10;
+        if (mat_y[i] >= 660) {
+            mat_y[i] = 0;
+        }
+        int cur_y = mat_y[i];
+        int cur_idx = ((cur_y / 10) + mat_speed[i]) % 5;
+        if (cur_y >= 0 && cur_y < 660) {
+            if (!(sx < 115 && cur_y < 45)) {
+                draw_char(word[cur_idx], sx, cur_y, 0xFFFF);
             }
         }
     }
@@ -2475,7 +2554,14 @@ void render_win() {
             else if (night_light == 0) {
                 print_string("Off", win2_x + 172, win2_y + 143, 0x9000);
             }
-			print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 158, 0x0000);
+            print_string("Animated matrix (shift + K/L):", win2_x + 10, win2_y + 158, 0x0000);
+            if (matrix_rain == 1) {
+                print_string("On", win2_x + 196, win2_y + 158, 0x0320);
+            }
+            else if (matrix_rain == 0) {
+                print_string("Off", win2_x + 196, win2_y + 158, 0x9000);
+            }
+			print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 173, 0x0000);
 		}
 		else if (open1 == 1) {
 			print_string("Text file", win2_x + 8, win2_y + 6, 0x0000);
