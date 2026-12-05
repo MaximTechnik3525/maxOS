@@ -2944,8 +2944,10 @@ void power() {
 
 void draw_calc(char* expr, char* res) {
     render_win();
-    print_string("Calculator", win2_x + 8, win2_y + 6, 0x0000);
-    print_string("Calculator", win2_x + 7, win2_y + 5, 0xFFFF);
+    print_string("Calculator:", win2_x + 8, win2_y + 6, 0x0000);
+    print_string("Calculator:", win2_x + 7, win2_y + 5, 0xFFFF);
+    print_string(expr, win2_x + 81, win2_y + 6, 0x0000);
+    print_string(expr, win2_x + 80, win2_y + 5, 0xFFFF);
     for (int y = win2_y + 28; y < win2_y + 92; y++) {
         for (int x = win2_x + 20; x < win2_x + win2_w - 20; x++) {
             if (y == win2_y + 28 || y == win2_y + 91 || x == win2_x + 20 || x == win2_x + win2_w - 21) {
@@ -2961,6 +2963,59 @@ void draw_calc(char* expr, char* res) {
     print_string("Result:", win2_x + 30, win2_y + 66, 0x07E0);
     print_string(res, win2_x + 82, win2_y + 66, 0x07FF);
     print_string("[0-9] - Digits, [+ - * /] - Operators, [ENTER] - Calculate, [BACKSPACE] - Erase, [C] - Clear all, [ESC] - Exit", win2_x + 20, win2_y + 112, 0x0000);
+    char* keys[4][4] = {
+        {"7", "8", "9", "/"},
+        {"4", "5", "6", "*"},
+        {"1", "2", "3", "-"},
+        {"C", "0", "=", "+"}
+    };
+    int pad_start_x = win2_x + 235;
+    int pad_start_y = win2_y + 132;
+    int btn_w = 115;
+    int btn_h = 78;
+    int gap = 12;
+    for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 4; c++) {
+            int bx = pad_start_x + c * (btn_w + gap);
+            int by = pad_start_y + r * (btn_h + gap);
+            unsigned short top_col = 0x5AEB;
+            unsigned short mid_col = 0x2945;
+            unsigned short bot_col = 0x18C3;
+            if (c == 3 || (r == 3 && c == 2)) {
+                top_col = 0x05BF;
+                mid_col = 0x0276;
+                bot_col = 0x0192;
+            }
+            else if (r == 3 && c == 0) {
+                top_col = 0xD800;
+                mid_col = 0x9000;
+                bot_col = 0x5000;
+            }
+            for (int y = by; y < by + btn_h; y++) {
+                for (int x = bx; x < bx + btn_w; x++) {
+                    if (x == bx || y == by) {
+                        gfx_memory[y * x_render + x] = 0xFF9E;
+                    }
+                    else if (y == by + btn_h - 1 || x == bx + btn_w - 1) {
+                        gfx_memory[y * x_render + x] = 0x10A2;
+                    }
+                    else if (y < by + 22) {
+                        gfx_memory[y * x_render + x] = top_col;
+                    }
+                    else if (y < by + 56) {
+                        gfx_memory[y * x_render + x] = mid_col;
+                    }
+                    else {
+                        gfx_memory[y * x_render + x] = bot_col;
+                    }
+                }
+            }
+            int tx = bx + (btn_w / 2) - 3;
+            int ty = by + (btn_h / 2) - 4;
+            print_string(keys[r][c], tx + 1, ty + 1, 0x0000);
+            print_string(keys[r][c], tx, ty, 0xFFFF);
+        }
+    }
     update_screen();
 }
 void calc() {
