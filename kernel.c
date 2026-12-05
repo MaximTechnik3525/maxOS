@@ -755,6 +755,14 @@ unsigned short get_bg_color(int y) {
             return rgb565(18 + ((y - 450) / 22), (y - 450) / 28, 0);
         }
     }
+    if (theme == 22) {
+        if (y < 420) {
+            return rgb565(0, 1 + (y / 140), 0);
+        }
+        else {
+            return rgb565(0, 4 + ((y - 420) / 22), 1 + ((y - 420) / 140));
+        }
+    }
     return 0x10A2;
 }
 void kmain(unsigned long multiboot_info_address, unsigned long magic) {
@@ -1158,7 +1166,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         draw_window();
                         //play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
                     }
-                    if (ascii_char == '=' && panel_opened == 1 && shift == 1 && is_moving == 0 && theme < 21) {
+                    if (ascii_char == '=' && panel_opened == 1 && shift == 1 && is_moving == 0 && theme < 22) {
                         theme++;
                         char savethstr[16];
                         int_str(theme, savethstr);
@@ -1943,11 +1951,13 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     else if (str_cmp(res_th, "19")) { theme = 19; }
     else if (str_cmp(res_th, "20")) { theme = 20; }
     else if (str_cmp(res_th, "21")) { theme = 21; }
+    else if (str_cmp(res_th, "21")) { theme = 21; }
+    else if (str_cmp(res_th, "22")) { theme = 22; }
     else {
         unsigned int tsc_low = 0;
         __asm__ __volatile__("rdtsc" : "=a"(tsc_low) : : "edx");
         unsigned int sec_now = bcd_to_binary(read_rtc_register(0x00));
-        theme = ((tsc_low ^ (sec_now * 7)) % 21) + 1;
+        theme = ((tsc_low ^ (sec_now * 7)) % 22) + 1;
     }
 }
 
@@ -2250,6 +2260,12 @@ void execute_commands(char* str) {
         else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '2' && str[i+3] == '1') {
             i += 4;
             theme = 21;
+            draw_window();
+            continue;
+        }
+        else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '2' && str[i+3] == '2') {
+            i += 4;
+            theme = 22;
             draw_window();
             continue;
         }
@@ -4611,6 +4627,10 @@ void draw_menu() {
         print_string("maxOS 4.3 DOOM: Rip & Tear!", 91, 361, 0x0000);
         print_string("maxOS 4.3 DOOM: Rip & Tear!", 90, 360, 0xFFFF);
     }
+    else if (theme == 22) {
+        print_string("maxOS 4.3 Matrix", 119, 361, 0x0000);
+        print_string("maxOS 4.3 Matrix", 118, 360, 0xFFFF);
+    }
     else {
         print_string("maxOS 4.3", 139, 361, 0x0000);
         print_string("maxOS 4.3", 138, 360, 0xFFFF);
@@ -4700,7 +4720,15 @@ void draw_window() {
             else {
                 row_color = rgb565(18 + ((y - 450) / 22), (y - 450) / 28, 0);
             }
-        }
+            }
+            if (theme == 22) {
+                if (y < 420) {
+                    row_color = rgb565(0, 1 + (y / 140), 0);
+                }
+                else {
+                    row_color = rgb565(0, 4 + ((y - 420) / 22), 1 + ((y - 420) / 140));
+                }
+            }
             gfx_memory[row_offset + x] = row_color;
         }
     }

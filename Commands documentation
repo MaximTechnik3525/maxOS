@@ -53,7 +53,7 @@ Commands for drawing shapes, text, and custom windows on the screen.
 ------------------------------------------------------------------------
 Commands for managing the desktop environment, color themes, and kernel states.
 * redr                    - Redraws the entire desktop and closes open windows.
-* cs1 to cs201            - Switches the active system color scheme (1 through 21).
+* cs1 to cs22            - Switches the active system color scheme (1 through 22).
 * stf                     - Sets system state to Free (drag = 0).
 * stb                     - Sets system state to Busy (drag = 1).
 * stc                     - Sets system state to Critical / Locked input (drag = 2).
