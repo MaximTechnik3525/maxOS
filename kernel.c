@@ -1347,6 +1347,9 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         play_sound(440); sleep(180);
                         no_sound();
                     }
+                    else if (ascii_char == 'h' && synth_opened == 1) {
+                        play_sound(100); sleep(150); play_sound(200); sleep(150); play_sound(400); sleep(150); play_sound(600); sleep(150); play_sound(50); sleep(200); no_sound();
+                    }
                     if (ascii_char == 'f' && explorer_opened == 1) {
                         createdFiles = 0;
                         for (int i = 5000; i < 5011; i++) {
@@ -2520,7 +2523,7 @@ void render_win() {
 			}
 			else {
 				print_string("KEYS [1 - 0] to play notes (Hold to sustain)", win2_x + 135, win2_y + 34, 0x07FF);
-				print_string("FX: [A, S, D, F, G]", win2_x + 135, win2_y + 54, 0x87E0);
+				print_string("FX: [A, S, D, F, G, H]", win2_x + 135, win2_y + 54, 0x87E0);
 			}
 			int kb_x = win2_x + 33;
 			int kb_y = win2_y + 95;
