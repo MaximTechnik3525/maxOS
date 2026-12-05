@@ -3008,54 +3008,48 @@ void calc() {
                     draw_calc(expr, res);
                 }
                 if (ch == '\E') {
-                    int a = 0; int b = 0; int i = 0; int neg_a = 0; int neg_b = 0;
-                    char op = 0;
+                    int ans = 0; int i = 0; int neg_a = 0; int div_zero = 0;
                     if (expr[i] == '-') {
                         neg_a = 1;
-                        neg_b = 0;
                         i++;
                     }
                     while (expr[i] >= '0' && expr[i] <= '9') {
-                        a = a * 10 + (expr[i] - '0');
+                        ans = ans * 10 + (expr[i] - '0');
                         i++;
                     }
                     if (neg_a) {
-                        a = -a;
+                        ans = -ans;
                     }
-                    if (expr[i] == '+' || expr[i] == '-' || expr[i] == '*' || expr[i] == '/') {
-                        op = expr[i];
-                        i++;
-                    }
-                    if (expr[i] == '-') {
-                        neg_b = 1;
-                        i++;
-                    }
-                    while (expr[i] >= '0' && expr[i] <= '9') {
-                        b = b * 10 + (expr[i] - '0');
-                        i++;
-                    }
-                    if (neg_b) {
-                        b = -b;
-                    }
-                    int ans = a;
-                    int div_zero = 0;
-                    if (op == '+') {
-                        ans = a + b;
-                    }
-                    else if (op == '-') {
-                        ans = a - b;
-                    }
-                    else if (op == '*') {
-                        ans = a * b;
-                    }
-                    else if (op == '/') {
-                        if (b == 0) {
-                            div_zero = 1;
+
+                    while (expr[i] != '\0') {
+                        char op = expr[i];
+                        if (op != '+' && op != '-' && op != '*' && op != '/') {
+                            break;
                         }
-                        else {
-                            ans = a / b;
+                        i++;
+
+                        int b = 0; int neg_b = 0;
+                        if (expr[i] == '-') {
+                            neg_b = 1;
+                            i++;
+                        }
+                        while (expr[i] >= '0' && expr[i] <= '9') {
+                            b = b * 10 + (expr[i] - '0');
+                            i++;
+                        }
+                        if (neg_b) {
+                            b = -b;
+                        }
+
+                        if (op == '+') { ans += b; }
+                        else if (op == '-') { ans -= b; }
+                        else if (op == '*') { ans *= b; }
+                        else if (op == '/') {
+                            if (b == 0) { div_zero = 1; break; }
+                            ans /= b;
                         }
                     }
+
                     if (div_zero == 1) {
                         draw_calc(expr, "Error: Division by zero!");
                     }
