@@ -719,6 +719,7 @@ int mat_tick = 0;
 void update_matrix();
 void draw_calc(char* expr, char* res);
 void calc();
+void delete_file(int sec);
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -1064,75 +1065,18 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         reboot();
                         power_opened = 0;
                     }
-                    if (explorer_opened == 1 && ascii_char == '1') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5000);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '2') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5001);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();(200); sleep(100); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '3') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5002);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '4') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5003);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '5') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5004);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '6') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5005);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '7') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5006);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '8') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5007);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '9') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5008);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();
-                    }
-                    if (explorer_opened == 1 && ascii_char == '0') {
-                        pos_x = 12; pos_y = 708;
-                        draw_window();
-                        open_file(5009);
-                        play_sound(400); sleep(80); no_sound();
-                        play_sound(600); sleep(120); no_sound();                    
+                    if (explorer_opened == 1 && ascii_char >= '0' && ascii_char <= '9') {
+                        int idx = (ascii_char == '0') ? 9 : (ascii_char - '1');
+                        int target_sec = 5000 + idx;
+                        if (shift == 1) {
+                            delete_file(target_sec);
+                            open_explorer();
+                        }
+                        else {
+                            pos_x = 0; pos_y = 0;
+                            draw_window();
+                            open_file(target_sec);
+                        }
                     }
                     if (ascii_char == '5' && panel_opened == 1 && shift == 1) {
                         tail = 1;
@@ -1456,6 +1400,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                     }
                     if (shift == 1 && panel_opened == 1 && ascii_char == 'l' && matrix_rain == 1) {
                         matrix_rain = 0;
+                        draw_window();
                         control_panel();
                     }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
@@ -1926,7 +1871,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     int_str(ram_mb, ram);
     char res_th[16];
     if (disk_exists == 1) {
-        write("ATA driver and maxFS2 OK!", 5011);
+        write("ATA driver and maxFS3 OK!", 5011);
         read(5011, fs_msg);
         read(5015, res_th);
     }
@@ -1950,7 +1895,6 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     else if (str_cmp(res_th, "18")) { theme = 18; }
     else if (str_cmp(res_th, "19")) { theme = 19; }
     else if (str_cmp(res_th, "20")) { theme = 20; }
-    else if (str_cmp(res_th, "21")) { theme = 21; }
     else if (str_cmp(res_th, "21")) { theme = 21; }
     else if (str_cmp(res_th, "22")) { theme = 22; }
     else {
@@ -2420,9 +2364,8 @@ void render_win() {
 			print_string("Esc to redraw desktop and close windows.", win2_x + 10, win2_y + 38, 0x0000);
 			print_string("E or LMB to click.", win2_x + 10, win2_y + 53, 0x0000);
 			print_string("F1 to save and run, F2 to save and exit, F3 to preview file in notepad.", win2_x + 10, win2_y + 68, 0x0000);
-			print_string("F to format disk to maxFS2 in explorer.", win2_x + 10, win2_y + 83, 0x0000);
-			print_string("Shift + L to open lock screen.", win2_x + 10, win2_y + 98, 0x0000);
-			print_string("You can move windows with cursor on window's title.", win2_x + 10, win2_y + 113, 0x0000);
+			print_string("Shift + L to open lock screen.", win2_x + 10, win2_y + 83, 0x0000);
+			print_string("You can move windows with cursor on window's title.", win2_x + 10, win2_y + 98, 0x0000);
 		}
 		else if (info_opened == 1) {
 			print_string("Hardware information. Press Esc to close.", win2_x + 8, win2_y + 6, 0x0000);
@@ -2504,8 +2447,8 @@ void render_win() {
 			print_string("/ 509 b", 1065, 182, 0xFFFF);
 		}
 		else if (explorer_opened == 1) {
-			print_string("Explorer: F to format, Esc to close, 1-0 to open the file.", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Explorer: F to format, Esc to close, 1-0 to open the file.", win2_x + 7, win2_y + 5, 0xFFFF);
+			print_string("Explorer. [F] - Format, [1-0] - Open, Shift + [1-0] - Delete, [ESC] - Close.", win2_x + 8, win2_y + 6, 0x0000);
+			print_string("Explorer. [F] - Format, [1-0] - Open, Shift + [1-0] - Delete, [ESC] - Close.", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string("File:", win2_x + 20, win2_y + 29, 0x0000);
 			print_string("Id & sector:", win2_x + 280, win2_y + 29, 0x0000);
 			print_string("Size:", win2_x + 566, win2_y + 29, 0x0000);
@@ -3298,6 +3241,7 @@ unsigned short get_cube_color() {
     if (theme == 19) return 0x0192;
     if (theme == 20) return 0x04B0;
     if (theme == 21) return 0xD800;
+    if (theme == 22) return 0x07E0;
     return 0x0112;
 }
 void draw_line_3d(int x0, int y0, int x1, int y1, unsigned short color) {
@@ -3790,6 +3734,19 @@ void disk_scanner() {
     }
 }
 
+void delete_file(int sec) {
+    if (disk_exists == 0 || sec < 5000 || sec >= sectors) {
+        return;
+    }
+    char temp_buf[512] = {0};
+    for (int s = sec; s < sectors - 1; s++) {
+        read(s + 1, temp_buf);
+        write(temp_buf, s);
+    }
+    write("", sectors - 1);
+    sectors--;
+    createdFiles--;
+}
 void open_explorer() {
         drag = 1;
         explorer_opened = 1;
