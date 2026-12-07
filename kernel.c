@@ -720,6 +720,8 @@ void update_matrix();
 void draw_calc(char* expr, char* res);
 void calc();
 void delete_file(int sec);
+int ctrl = 0;
+void copy_file(int sec);
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -1033,6 +1035,8 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                 unsigned char scan_code = inb(0x60);
                 if (scan_code == 0x2A || scan_code == 0x36) { shift = 1; }
                 else if (scan_code == 0xAA || scan_code == 0xB6) { shift = 0; }
+                if (scan_code == 0x1D) { ctrl = 1; }
+                else if (scan_code == 0x9D) { ctrl = 0; }
                 if (scan_code >= 0x80 && synth_opened == 1) {
                     no_sound();
                 }
@@ -1070,6 +1074,10 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         int target_sec = 5000 + idx;
                         if (shift == 1) {
                             delete_file(target_sec);
+                            open_explorer();
+                        }
+                        else if (ctrl == 1) {
+                            copy_file(target_sec);
                             open_explorer();
                         }
                         else {
@@ -1545,6 +1553,17 @@ void update_matrix() {
             }
         }
     }
+}
+
+void copy_file(int sec) {
+    if (disk_exists == 0 || sec < 5000 || sec >= sectors || createdFiles >= 10) {
+        return;
+    }
+    char copy_buf[512] = {0};
+    read(sec, copy_buf);
+    write(copy_buf, sectors);
+    sectors++;
+    createdFiles++;
 }
 
 void pong() {
@@ -2447,13 +2466,13 @@ void render_win() {
 			print_string("/ 509 b", 1065, 182, 0xFFFF);
 		}
 		else if (explorer_opened == 1) {
-			print_string("Explorer. [F] - Format, [1-0] - Open, Shift + [1-0] - Delete, [ESC] - Close.", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Explorer. [F] - Format, [1-0] - Open, Shift + [1-0] - Delete, [ESC] - Close.", win2_x + 7, win2_y + 5, 0xFFFF);
+			print_string("Explorer: [F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 8, win2_y + 6, 0x0000);
+			print_string("Explorer: [F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string("File:", win2_x + 20, win2_y + 29, 0x0000);
-			print_string("Id & sector:", win2_x + 280, win2_y + 29, 0x0000);
+			print_string("ID / Sector:", win2_x + 280, win2_y + 29, 0x0000);
 			print_string("Size:", win2_x + 566, win2_y + 29, 0x0000);
 			print_string("File:", win2_x + 19, win2_y + 28, 0xFFFF);
-			print_string("Id & sector:", win2_x + 279, win2_y + 28, 0xFFFF);
+			print_string("ID / Sector:", win2_x + 279, win2_y + 28, 0xFFFF);
 			print_string("Size:", win2_x + 565, win2_y + 28, 0xFFFF);
 		}
 		else if (power_opened == 1) {
