@@ -2633,14 +2633,22 @@ void render_win() {
 					else { gfx_memory[y * x_render + x] = 0x0000; }
 				}
 			}
-			print_string("[F1] - Save and run, [F2] - Save and exit, [F3] - Preview file, [ESC] - Exit without saving", win2_x + 10, win2_y + 463, 0x0000);
-			print_string("Shift + [F1-F5] - Change text color, Shift + [BACKSPACE] - Clear all", win2_x + 10, win2_y + 478, 0x0000);
-			print_string("To create an app, start with '#app#'", win2_x + 10, win2_y + 493, 0x0000);
+            for (int y = win2_y + 485; y < win2_y + 497; y++) {
+                for (int x = win2_x + 935; x < win2_x + 955; x++) {
+                    gfx_memory[y * x_render + x] = text_col;
+                }
+            }
+            print_string("[F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Make script, [ESC]-Exit", win2_x + 11, win2_y + 466, 0x0000);
+            print_string("[F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Make script, [ESC]-Exit", win2_x + 10, win2_y + 465, 0xFFFF);
+			print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all", win2_x + 11, win2_y + 487, 0x0000);
+            print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all", win2_x + 10, win2_y + 486, 0xFFFF);
+            print_string("Ink:", win2_x + 905, win2_y + 487, 0x0000);
+            print_string("Ink:", win2_x + 904, win2_y + 486, 0xFFFF);
 			int_str(textid, len_str);
-			print_string(len_str, 1041, 183, 0x0000);
-			print_string(len_str, 1040, 182, 0xFFFF);
-			print_string("/ 509 b", 1066, 183, 0x0000);
-			print_string("/ 509 b", 1065, 182, 0xFFFF);
+			print_string(len_str, 1047, 183, 0x0000);
+			print_string(len_str, 1046, 182, 0xFFFF);
+			print_string("/509B", 1066, 183, 0x0000);
+			print_string("/509B", 1065, 182, 0xFFFF);
 		}
 		else if (explorer_opened == 1) {
 			print_string("Explorer: Shift+[F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 8, win2_y + 6, 0x0000);
