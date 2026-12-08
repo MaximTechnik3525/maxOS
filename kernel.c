@@ -81,17 +81,6 @@ unsigned int REAL_PITCH = 2560;
 #define gfx_memory _gfx_memory_backend
 unsigned short back_buffer[921600];
 void draw_cursor(int mouse_x, int mouse_y);
-void draw_btn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_cpubtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_filebtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_expbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_pongbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_offbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_effectbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_tdbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_netbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_synthbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
-void draw_doombtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y);
 void get_cpu(char* buffer);
 void draw_window();
 void wait_mouse(unsigned char type);
@@ -408,6 +397,20 @@ unsigned char calc_icon[12][12] = {
     {0,1,1,1,1,1,1,1,1,1,1,0},
     {0,0,0,0,0,0,0,0,0,0,0,0}
 };
+unsigned char k_icon[12][12] = {
+    {0,0,0,1,1,1,1,1,1,0,0,0},
+    {0,0,1,2,2,2,2,2,2,1,0,0},
+    {0,1,2,3,3,4,4,5,5,2,1,0},
+    {1,2,3,3,4,4,4,5,5,6,2,1},
+    {1,2,3,4,4,2,2,5,5,6,2,1},
+    {1,2,4,4,2,2,2,2,6,6,2,1},
+    {1,7,7,7,2,2,2,2,8,8,7,1},
+    {1,7,7,7,8,2,2,8,8,8,7,1},
+    {1,7,7,8,8,8,8,8,8,7,7,1},
+    {0,1,7,7,8,8,8,8,7,7,1,0},
+    {0,0,1,7,7,7,7,7,7,1,0,0},
+    {0,0,0,1,1,1,1,1,1,0,0,0}
+};
 void disk_scanner();
 unsigned char disk_icon[12][12] = {
     {0,1,1,1,1,1,1,1,1,1,1,0},
@@ -722,6 +725,7 @@ void calc();
 void delete_file(int sec);
 int ctrl = 0;
 void copy_file(int sec);
+void kaleidoscope();
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -786,10 +790,10 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
             update_starfield();
             draw_cursor(pos_x, pos_y);
         }
-        if (drag == 0) { //screensaver
+        if (drag == 0 && menuOpened == 0) { //screensaver
             timer++;
         }
-        if (timer >= 24000 && scr == 1) {
+        if (timer >= 24000 && scr == 1 && menuOpened == 0) {
             screensaver();
         }
         else if (timer >= 120000 && scr == 0) {
@@ -905,7 +909,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                                 gfx_memory[y * x_render + (win2_x + win2_w - 1)] = 0xC618;
                             }
                             draw_cursor(pos_x, pos_y);
-                            draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
+                            draw_expbtn(25, 432);
                         }
                     }
                     else if (click == 0 && is_drag == 1) {
@@ -923,86 +927,92 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                             menuOpened = 0;
                             draw_window();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y >= 370 && pos_y < 400 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y >= 350 && pos_y < 380 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             help();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 400 && pos_y <= 420 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 380 && pos_y <= 400 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             cpu_win();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 420 && pos_y <= 440 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 400 && pos_y <= 420 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             filew();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 440 && pos_y <= 460 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 420 && pos_y <= 440 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             open_explorer();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 460 && pos_y <= 480 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 440 && pos_y <= 460 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             pong();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 480 && pos_y <= 500 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 460 && pos_y <= 480 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             power();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 500 && pos_y <= 520 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 480 && pos_y <= 500 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             pass();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 520 && pos_y <= 540 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 500 && pos_y <= 520 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             control_panel();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 540 && pos_y <= 560 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 520 && pos_y <= 540 && menuOpened == 1)  {
                             menuOpened = 0;
-                            pos_x = 0; pos_y = 0;
+                            pos_x = 0; pos_y = 0; // (в блоке клавиатуры этих двух строк нет — не страшно)
                             glitch = 1;
                             draw_window();
                             glitchvoid();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 560 && pos_y <= 580 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 540 && pos_y <= 560 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             cube_app();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 580 && pos_y <= 600 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 560 && pos_y <= 580 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             net_app();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 600 && pos_y <= 620 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 580 && pos_y <= 600 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             synth_app();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 620 && pos_y <= 640 && menuOpened == 1 && doom_elf_addr != 0)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 600 && pos_y <= 620 && menuOpened == 1 && doom_elf_addr != 0)  {
                             menuOpened = 0;
                             draw_window();
                             load_elf(doom_elf_addr);
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 660 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 620 && pos_y <= 640 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             disk_scanner();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 660 && pos_y <= 680 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 660 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             calc();
                         }
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 660 && pos_y <= 680 && menuOpened == 1)  {
+                            menuOpened = 0;
+                            draw_window();
+                            kaleidoscope();
+                        }
                     }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 1 && delta_x == 0 && delta_y == 0) {
                         exp_select = 0;
+                        draw_window();
                         open_explorer();
                     }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && click == 0) {
@@ -1015,7 +1025,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                                     }
                                 }
                             }
-                            draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
+                            draw_expbtn(25, 432);
                             draw_cursor(pos_x, pos_y);
                             exp_select = 1;
                         }
@@ -1176,81 +1186,87 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                                 draw_window();
                             }
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y >= 370 && pos_y < 400 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y >= 350 && pos_y < 380 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             help();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 400 && pos_y <= 420 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 380 && pos_y <= 400 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             cpu_win();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 420 && pos_y <= 440 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 400 && pos_y <= 420 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             filew();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 440 && pos_y <= 460 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 420 && pos_y <= 440 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             open_explorer();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 460 && pos_y <= 480 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 440 && pos_y <= 460 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             pong();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 480 && pos_y <= 500 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 460 && pos_y <= 480 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             power();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 500 && pos_y <= 520 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 480 && pos_y <= 500 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             pass();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 520 && pos_y <= 540 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 500 && pos_y <= 520 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             control_panel();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 540 && pos_y <= 560 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 520 && pos_y <= 540 && menuOpened == 1)  {
                             menuOpened = 0;
+                            pos_x = 0; pos_y = 0;
                             glitch = 1;
                             draw_window();
                             glitchvoid();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 560 && pos_y <= 580 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 540 && pos_y <= 560 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             cube_app();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 580 && pos_y <= 600 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 560 && pos_y <= 580 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             net_app();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 600 && pos_y <= 620 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 580 && pos_y <= 600 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             synth_app();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 620 && pos_y <= 640 && menuOpened == 1 && doom_elf_addr != 0)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 600 && pos_y <= 620 && menuOpened == 1 && doom_elf_addr != 0)  {
                             menuOpened = 0;
                             draw_window();
                             load_elf(doom_elf_addr);
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 660 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 620 && pos_y <= 640 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             disk_scanner();
                         }
-                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 660 && pos_y <= 680 && menuOpened == 1)  {
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 640 && pos_y <= 660 && menuOpened == 1)  {
                             menuOpened = 0;
                             draw_window();
                             calc();
+                        }
+                        if (pos_x >= 0 && pos_x <= 250 && pos_y > 660 && pos_y <= 680 && menuOpened == 1)  {
+                            menuOpened = 0;
+                            draw_window();
+                            kaleidoscope();
                         }
                     }
                     if (ascii_char == '1' && synth_opened == 1) {
@@ -1408,6 +1424,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                     }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0 && ascii_char == 'e') {
                         exp_select = 0;
+                        draw_window();
                         open_explorer();
                     }
                     if (pos_x <= 110 && pos_y <= 40 && menuOpened == 0 && drag == 0) {
@@ -1420,7 +1437,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                                     }
                                 }
                             }
-                            draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
+                            draw_expbtn(25, 432);
                             draw_cursor(pos_x, pos_y);
                             exp_select = 1;
                         }
@@ -1919,6 +1936,88 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     }
 }
 
+void kaleidoscope() {
+    drag = 1;
+    render_win();
+    int cx = win2_x + win2_w / 2;
+    int cy = win2_y + (win2_h + 15) / 2;
+    for (int y = win2_y + 15; y < win2_y + win2_h - 1; y++) {
+        for (int x = win2_x + 1; x < win2_x + win2_w - 1; x++) {
+            gfx_memory[y * x_render + x] = 0x0841;
+        }
+    }
+    print_string("Kaleidoscope: [C]-Clear, [Esc]-Exit", win2_x + 8, win2_y + 6, 0x0000);
+    print_string("Kaleidoscope: [C]-Clear, [Esc]-Exit", win2_x + 7, win2_y + 5, 0xFFFF);
+    update_screen();
+    int hue = 0;
+    while (1) {
+        unsigned char st = inb(0x64);
+        if (st & 0x01) {
+            if (st & 0x20) {
+                unsigned char p0 = inb(0x60);
+                if (!(p0 & 0x08)) {
+                    continue;
+                }
+                while (!(inb(0x64) & 0x01)); int dx = (char)inb(0x60);
+                while (!(inb(0x64) & 0x01)); int dy = (char)inb(0x60);
+                prev_cursor();
+                pos_x += dx / 2; pos_y -= dy / 2;
+                if (pos_x < 0) { pos_x = 0; }
+                if (pos_x > 1268) { pos_x = 1268; }
+                if (pos_y < 0) { pos_y = 0; }
+                if (pos_y > 708) { pos_y = 708; }
+
+                if (pos_x > win2_x + 4 && pos_x < win2_x + win2_w - 5 &&
+                    pos_y > win2_y + 18 && pos_y < win2_y + win2_h - 3) {
+                    int ox = pos_x - cx;
+                    int oy = pos_y - cy;
+                    int pts[4][2] = {{cx + ox, cy + oy}, {cx - ox, cy - oy}, {cx + ox, cy - oy}, {cx - ox, cy + oy}};
+
+                    int phase = (hue / 2) % 96;
+                    int p = phase % 32;
+                    int r = 0, g = 0, b = 0;
+                    if (phase < 32) { r = 31 - p; g = p * 2; b = 0; }
+                    else if (phase < 64) { r = 0; g = (31 - p) * 2; b = p; }
+                    else { r = p; g = 0; b = 31 - p; }
+                    unsigned short col = rgb565(r, g, b);
+                    hue++;
+
+                    for (int i = 0; i < 4; i++) {
+                        for (int py = -1; py <= 1; py++) {
+                            for (int px = -1; px <= 1; px++) {
+                                gfx_memory[(pts[i][1] + py) * x_render + (pts[i][0] + px)] = col;
+                            }
+                        }
+                    }
+                }
+                draw_cursor(pos_x, pos_y);
+                update_screen();
+            }
+            else {
+                unsigned char sc = inb(0x60);
+                if (sc == 0xAA || sc == 0xB6) { shift = 0; }
+                char ch = scan_code_to_ascii(sc);
+                if (ch == 'E') {
+                    shift = 0;
+                    drag = 0;
+                    draw_window();
+                    break;
+                }
+                if (ch == 'c') {
+                    prev_cursor();
+    for (int y = win2_y + 15; y < win2_y + win2_h - 1; y++) {
+        for (int x = win2_x + 1; x < win2_x + win2_w - 1; x++) {
+            gfx_memory[y * x_render + x] = 0x0841;
+        }
+    }
+                    draw_cursor(pos_x, pos_y);
+                    update_screen();
+                }
+            }
+        }
+    }
+}
+
 int parse_number(char** stream) {
     int num = 0;
     while (**stream >= '0' && **stream <= '9') {
@@ -2404,7 +2503,7 @@ void render_win() {
 			else {
 				print_string("Disk for read and write not found!", win2_x + 46, win2_y + 83, 0x9000);
 			}
-			print_string("OS: maxOS 4.3 build 161922", win2_x + 10, win2_y + 98, 0x0000);
+			print_string("OS: maxOS 4.3 build 171248", win2_x + 10, win2_y + 98, 0x0000);
 			int up_m = uptime_sec / 60;
 			int up_s = uptime_sec % 60;
 			char up_m_str[10];
@@ -4070,11 +4169,11 @@ void get_cpu(char* buffer) {
     }
     *buffer = 0;
 }
-void draw_btn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_btn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
-            int screen_y = 384 + y;
+            int screen_y = 364 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = help_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x2417; }
@@ -4087,11 +4186,11 @@ void draw_btn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn
     print_string("Help", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Help", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_cpubtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_cpubtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
-            int screen_y = 404 + y;
+            int screen_y = 384 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = arch_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x528A; }
@@ -4104,11 +4203,11 @@ void draw_cpubtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
     print_string("Hardware information", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Hardware information", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_filebtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_filebtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
-            int screen_y = 424 + y;
+            int screen_y = 404 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = note_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xA4AC; }
@@ -4121,14 +4220,14 @@ void draw_filebtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int
     print_string("Notepad", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Notepad", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_expbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_expbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
-            int screen_y = 444 + y;
+            int screen_y = 424 + y;
             if (menuOpened == 1) {
                 screen_x = 5 + x;
-                screen_y = 444 + y;
+                screen_y = 424 + y;
             }
             else {
                 screen_x = 42 + x;
@@ -4152,11 +4251,11 @@ void draw_expbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
         print_string("File explorer", 10, 21, 0xFFFF);
     }
 }
-void draw_pongbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_pongbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
-            int screen_y = 464 + y;
+            int screen_y = 444 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = pong_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xD800; }
@@ -4170,11 +4269,11 @@ void draw_pongbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int
     print_string("Pong game", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Pong game", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_offbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_offbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
-            int screen_y = 484 + y;
+            int screen_y = 464 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = off_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xF800; }
@@ -4186,11 +4285,11 @@ void draw_offbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
     print_string("Power control", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Power control", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_passbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_passbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 5 + x;
-            int screen_y = 504 + y;
+            int screen_y = 484 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = pass_icon[y][x];
                 if (pixel_type2 == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xFFE0; }
@@ -4202,11 +4301,11 @@ void draw_passbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int
     print_string("Password control", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Password control", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_panelbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_panelbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 524 + y;
+            int screen_y = 504 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = panel_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x3A27; }
@@ -4218,11 +4317,11 @@ void draw_panelbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, in
     print_string("Control panel", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Control panel", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_effectbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_effectbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 544 + y;
+            int screen_y = 524 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = effect_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xF81F; }
@@ -4234,11 +4333,11 @@ void draw_effectbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, i
     print_string("Fake virus (epilepsy warning)", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Fake virus (epilepsy warning)", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_tdbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_tdbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 566 + y;
+            int screen_y = 546 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = td_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x04DF; }
@@ -4252,11 +4351,11 @@ void draw_tdbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int b
     print_string("3D engine", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("3D engine", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_netbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_netbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 586 + y;
+            int screen_y = 566 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = net_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x05BF; }
@@ -4270,11 +4369,11 @@ void draw_netbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int 
     print_string("Network control", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Network control", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_synthbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_synthbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 606 + y;
+            int screen_y = 586 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = synth_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x5182; }
@@ -4287,11 +4386,11 @@ void draw_synthbtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, in
     print_string("Synthesizer", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Synthesizer", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
-void draw_doombtn(int btn2_x, int btn2_y, int btn2_w, int btn2_h, int btn_x, int btn_y, int btn_w, int btn_h, int txt_pos_x, int txt_pos_y) {
+void draw_doombtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 626 + y;
+            int screen_y = 606 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = doom_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x5000; }
@@ -4308,7 +4407,7 @@ void draw_diskbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 646 + y;
+            int screen_y = 626 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char px = disk_icon[y][x];
                 if (px == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
@@ -4328,7 +4427,7 @@ void draw_calcbtn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
         for (int x = 0; x < 12; x++) {
             int screen_x = 4 + x;
-            int screen_y = 666 + y;
+            int screen_y = 646 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char px = calc_icon[y][x];
                 if (px == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
@@ -4342,6 +4441,27 @@ void draw_calcbtn(int txt_pos_x, int txt_pos_y) {
     }
     print_string("Calculator", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
     print_string("Calculator", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
+}
+void draw_kbtn(int txt_pos_x, int txt_pos_y) {
+    for (int y = 0; y < 12; y++) {
+        for (int x = 0; x < 12; x++) {
+            int screen_x = 4 + x;
+            int screen_y = 666 + y;
+            if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
+                unsigned char px = k_icon[y][x];
+                if (px == 1) { gfx_memory[screen_y * x_render + screen_x] = 0x10A2; }
+                else if (px == 2) { gfx_memory[screen_y * x_render + screen_x] = 0xFF9E; }
+                else if (px == 3) { gfx_memory[screen_y * x_render + screen_x] = 0xF81F; }
+                else if (px == 4) { gfx_memory[screen_y * x_render + screen_x] = 0xFFFF; }
+                else if (px == 5) { gfx_memory[screen_y * x_render + screen_x] = 0x07FF; }
+                else if (px == 6) { gfx_memory[screen_y * x_render + screen_x] = 0xFFE0; }
+                else if (px == 7) { gfx_memory[screen_y * x_render + screen_x] = 0x0276; }
+                else if (px == 8) { gfx_memory[screen_y * x_render + screen_x] = 0x05E0; }
+            }
+        }
+    }
+    print_string("Kaleidoscope", txt_pos_x - 4, txt_pos_y + 16, 0x0000);
+    print_string("Kaleidoscope", txt_pos_x - 5, txt_pos_y + 15, 0xFFFF);
 }
 void synth_app() {
     drag = 1;
@@ -4547,72 +4667,73 @@ void clock() {
 }
 void draw_menu() {
     menuOpened = 1;
-    for (int y = 350; y < 695; y++) {
+    for (int y = 330; y < 695; y++) {
         for (int x = 0; x < 350; x++) {
-            if (y == 350 || x == 0 || x == 349) {
+            if (y == 330 || x == 0 || x == 349) {
                 if (((x + y) & 1) == 0) gfx_memory[y * x_render + x] = 0xFF9E;
                 else { continue; }
             }
-            else if (y < 360) {
+            else if (y < 340) {
                 if (((x + y) & 1) == 0 ) gfx_memory[y * x_render + x] = 0x5AEB;
                 else { continue; }
             }
-            else if (y < 375) {
+            else if (y < 355) {
                 if (((x + y) & 1) == 0) gfx_memory[y * x_render + x] = 0x10A2;
                 else { continue; }
             }
-            else if (y > 375) {
+            else if (y > 355) {
                 if (((x + y) & 1) == 0) gfx_memory[y * x_render + x] = 0x18C3;
                 else { continue; }
             }
-            else if (y == 375) {
+            else if (y == 355) {
                 gfx_memory[y * x_render + x] = 0xFFFF;
             }
         }
     }
     for (int y = 0; y < y_render - 25; y++) {
         for (int x = 0; x < x_render; x++) {
-            if ((x > 350 && y < y_render) || (y < 350 && x < 351)) {
+            if ((x > 350 && y < y_render) || (y < 330 && x < 351)) {
                 if (((x + y) & 1) == 0) {
                     gfx_memory[y * x_render + x] = 0x1000;
                 }
             }
         }
     }
-    draw_btn(15, 370, 42, 12, 15, 370, 40, 10, 25, 372);
-    draw_cpubtn(15, 390, 42, 12, 15, 390, 40, 10, 25, 392);
-    draw_filebtn(15, 410, 42, 12, 15, 410, 40, 10, 25, 412);
-    draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
-    draw_pongbtn(15, 450, 42, 12, 15, 450, 40, 10, 25, 452);
-    draw_offbtn(15, 470, 42, 12, 15, 470, 40, 10, 25, 472);
-    draw_passbtn(15, 490, 42, 12, 15, 490, 40, 10, 25, 492);
-    draw_panelbtn(15, 510, 42, 12, 15, 510, 40, 10, 25, 512);
-    draw_effectbtn(15, 530, 42, 12, 15, 530, 40, 10, 25, 532);
-    draw_tdbtn(15, 550, 42, 12, 15, 550, 40, 10, 25, 552);
-    draw_netbtn(15, 570, 42, 12, 15, 570, 40, 10, 25, 572);
-    draw_synthbtn(15, 590, 42, 12, 15, 590, 40, 10, 25, 592);
-    draw_doombtn(15, 610, 42, 12, 15, 610, 40, 10, 25, 612);
-    draw_diskbtn(25, 632);
-    draw_calcbtn(25, 652);
+    draw_btn(25, 352);
+    draw_cpubtn(25, 372);
+    draw_filebtn(25, 392);
+    draw_expbtn(25, 412);
+    draw_pongbtn(25, 432);
+    draw_offbtn(25, 452);
+    draw_passbtn(25, 472);
+    draw_panelbtn(25, 492);
+    draw_effectbtn(25, 512);
+    draw_tdbtn(25, 532);
+    draw_netbtn(25, 552);
+    draw_synthbtn(25, 572);
+    draw_doombtn(25, 592);
+    draw_diskbtn(25, 612);
+    draw_calcbtn(25, 632);
+    draw_kbtn(25, 652);
     if (theme == 3) {
-        print_string("maxOS 4.3 Abrikos", 114, 361, 0x0000);
-        print_string("maxOS 4.3 Abrikos", 113, 360, 0xFFFF);
+        print_string("maxOS 4.3 Abrikos", 114, 341, 0x0000);
+        print_string("maxOS 4.3 Abrikos", 113, 340, 0xFFFF);
     }
     else if (theme == 4) {
-        print_string("maxOS 4.3 Tora", 124, 361, 0x0000);
-        print_string("maxOS 4.3 Tora", 123, 360, 0xFFFF);
+        print_string("maxOS 4.3 Tora", 124, 341, 0x0000);
+        print_string("maxOS 4.3 Tora", 123, 340, 0xFFFF);
     }
     else if (theme == 21) {
-        print_string("maxOS 4.3 DOOM: Rip & Tear!", 91, 361, 0x0000);
-        print_string("maxOS 4.3 DOOM: Rip & Tear!", 90, 360, 0xFFFF);
+        print_string("maxOS 4.3 DOOM: Rip & Tear!", 91, 341, 0x0000);
+        print_string("maxOS 4.3 DOOM: Rip & Tear!", 90, 340, 0xFFFF);
     }
     else if (theme == 22) {
-        print_string("maxOS 4.3 Matrix", 119, 361, 0x0000);
-        print_string("maxOS 4.3 Matrix", 118, 360, 0xFFFF);
+        print_string("maxOS 4.3 Matrix", 119, 341, 0x0000);
+        print_string("maxOS 4.3 Matrix", 118, 340, 0xFFFF);
     }
     else {
-        print_string("maxOS 4.3", 139, 361, 0x0000);
-        print_string("maxOS 4.3", 138, 360, 0xFFFF);
+        print_string("maxOS 4.3", 139, 341, 0x0000);
+        print_string("maxOS 4.3", 138, 340, 0xFFFF);
     }
 }
 
@@ -4661,6 +4782,7 @@ unsigned short rgb565(int r, int g, int b) {
 void draw_window() {
     int win_x = 0;
     int win_y = 695;
+    exp_select = 0;
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         unsigned short row_color = 0x10A2;
@@ -4759,8 +4881,8 @@ void draw_window() {
             }
         }
     }
+    draw_expbtn(25, 432);
     if (menuOpened == 1) { draw_menu(); }
-    draw_expbtn(15, 430, 42, 12, 15, 430, 40, 10, 25, 432);
     draw_cursor(pos_x, pos_y);
 }
 
