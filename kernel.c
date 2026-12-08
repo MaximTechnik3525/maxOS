@@ -820,33 +820,56 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
         unsigned char status = inb(0x64); //keyboard and mouse
         if (status & 0x01) {
             if (status & 0x20 && w_mode == 0 && glitch == 0) {
-                packet[0] = inb(0x60);
-                if ((packet[0] & 0x08) == 0) {continue;}
-                int timeout = 100000;
-                while (!(inb(0x64) & 0x01) &&  timeout--);
-                packet[1] = inb(0x60);
-                timeout = 100000;
-                while (!(inb(0x64) & 0x01) &&  timeout--);
-                packet[2] = inb(0x60);
-                int sign_x = packet[0] & 0x10;
-                int sign_y = packet[0] & 0x20;
-                int click = packet[0] & 0x01;
-                int delta_x = packet[1];
-                int delta_y = packet[2];
-                if (sign_x) delta_x |= 0xFFFFFF00;
-                if (sign_y) delta_y |= 0xFFFFFF00;
-                if ((delta_x > -100 && delta_x < 100) && (delta_y > -100 && delta_y < 100)) {
+                int total_dx = 0;
+                int total_dy = 0;
+                int click = 0;
+                int valid_packet = 0;
+                while ((inb(0x64) & 0x21) == 0x21) {
+                    packet[0] = inb(0x60);
+                    if ((packet[0] & 0x08) == 0) { continue; }
+                    int timeout = 100000;
+                    while (!(inb(0x64) & 0x01) && timeout--);
+                    packet[1] = inb(0x60);
+                    timeout = 100000;
+                    while (!(inb(0x64) & 0x01) && timeout--);
+                    packet[2] = inb(0x60);
+                    if (packet[0] & 0xC0) { continue; }
+                    int dx = packet[1];
+                    int dy = packet[2];
+                    if (packet[0] & 0x10) { dx |= 0xFFFFFF00; }
+                    if (packet[0] & 0x20) { dy |= 0xFFFFFF00; }
+                    total_dx += dx;
+                    total_dy += dy;
+                    click = packet[0] & 0x01;
+                    valid_packet = 1;
+                    if (click == 1) {
+                        break;
+                    }
+                }
+                if (valid_packet == 1) {
+                    int delta_x = total_dx;
+                    int delta_y = total_dy;
                     if (delta_x != 0 || delta_y != 0) {
-                        if (tail == 0) { prev_cursor(); }
+                        if (tail != 1) {
+                            prev_cursor();
+                        }
                         timer = 0;
-                        if (mouse_speed != 0) { pos_x += delta_x / mouse_speed; }
-                        else { pos_x += delta_x; }
-                        if (mouse_speed != 0) { pos_y -= delta_y / mouse_speed; }
-                        else { pos_y -= delta_y; }
-                        if (pos_x > 1278) {pos_x = 1278;}
-                        if (pos_x < 0) {pos_x = 0;}
-                        if (pos_y > 719) {pos_y = 719;}
-                        if (pos_y < 0) {pos_y = 0;}
+                        if (mouse_speed != 0) {
+                            pos_x += delta_x / mouse_speed;
+                        }
+                        else {
+                            pos_x += delta_x;
+                        }
+                        if (mouse_speed != 0) {
+                            pos_y -= delta_y / mouse_speed;
+                        }
+                        else {
+                            pos_y -= delta_y;
+                        }
+                        if (pos_x > 1278) { pos_x = 1278; }
+                        if (pos_x < 0) { pos_x = 0; }
+                        if (pos_y > 719) { pos_y = 719; }
+                        if (pos_y < 0) { pos_y = 0; }
                         draw_cursor(pos_x, pos_y);
                     }
                     if (click == 0 && menuOpened == 0 && show_box == 0 && pos_x <= 25 && pos_y >= 695 && drag == 0) {
@@ -1034,7 +1057,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         draw_window();
                         exp_select = 0;
                     }
-                }   
+                }
             }
             else {
                 unsigned char check_mouse = inb(0x64);
@@ -1956,44 +1979,69 @@ void kaleidoscope() {
         unsigned char st = inb(0x64);
         if (st & 0x01) {
             if (st & 0x20) {
-                unsigned char p0 = inb(0x60);
-                if (!(p0 & 0x08)) {
-                    continue;
+                int total_dx = 0;
+                int total_dy = 0;
+                int valid_packet = 0;
+                while ((inb(0x64) & 0x21) == 0x21) {
+                    unsigned char p0 = inb(0x60);
+                    if (!(p0 & 0x08)) { continue; }
+                    int timeout = 100000;
+                    while (!(inb(0x64) & 0x01) && timeout--);
+                    int dx = inb(0x60);
+                    timeout = 100000;
+                    while (!(inb(0x64) & 0x01) && timeout--);
+                    int dy = inb(0x60);
+
+                    if (p0 & 0xC0) { continue; }
+                    if (p0 & 0x10) { dx |= 0xFFFFFF00; }
+                    if (p0 & 0x20) { dy |= 0xFFFFFF00; }
+
+                    total_dx += dx;
+                    total_dy += dy;
+                    valid_packet = 1;
                 }
-                while (!(inb(0x64) & 0x01)); int dx = (char)inb(0x60);
-                while (!(inb(0x64) & 0x01)); int dy = (char)inb(0x60);
-                prev_cursor();
-                pos_x += dx / 2; pos_y -= dy / 2;
-                if (pos_x < 0) { pos_x = 0; }
-                if (pos_x > 1268) { pos_x = 1268; }
-                if (pos_y < 0) { pos_y = 0; }
-                if (pos_y > 708) { pos_y = 708; }
 
-                if (pos_x > win2_x + 4 && pos_x < win2_x + win2_w - 5 &&
-                    pos_y > win2_y + 18 && pos_y < win2_y + win2_h - 3) {
-                    int ox = pos_x - cx;
-                    int oy = pos_y - cy;
-                    int pts[4][2] = {{cx + ox, cy + oy}, {cx - ox, cy - oy}, {cx + ox, cy - oy}, {cx - ox, cy + oy}};
+                if (valid_packet == 1 && (total_dx != 0 || total_dy != 0)) {
+                    prev_cursor();
+                    if (mouse_speed != 0) {
+                        pos_x += total_dx / mouse_speed;
+                        pos_y -= total_dy / mouse_speed;
+                    }
+                    else {
+                        pos_x += total_dx;
+                        pos_y -= total_dy;
+                    }
+                    if (pos_x < 0) { pos_x = 0; }
+                    if (pos_x > 1278) { pos_x = 1278; }
+                    if (pos_y < 0) { pos_y = 0; }
+                    if (pos_y > 719) { pos_y = 719; }
 
-                    int phase = (hue / 2) % 96;
-                    int p = phase % 32;
-                    int r = 0, g = 0, b = 0;
-                    if (phase < 32) { r = 31 - p; g = p * 2; b = 0; }
-                    else if (phase < 64) { r = 0; g = (31 - p) * 2; b = p; }
-                    else { r = p; g = 0; b = 31 - p; }
-                    unsigned short col = rgb565(r, g, b);
-                    hue++;
+                    if (pos_x > win2_x + 4 && pos_x < win2_x + win2_w - 5 &&
+                        pos_y > win2_y + 18 && pos_y < win2_y + win2_h - 3) {
+                        int ox = pos_x - cx;
+                        int oy = pos_y - cy;
+                        int pts[4][2] = {{cx + ox, cy + oy}, {cx - ox, cy - oy}, {cx + ox, cy - oy}, {cx - ox, cy + oy}};
 
-                    for (int i = 0; i < 4; i++) {
-                        for (int py = -1; py <= 1; py++) {
-                            for (int px = -1; px <= 1; px++) {
-                                gfx_memory[(pts[i][1] + py) * x_render + (pts[i][0] + px)] = col;
+                        int phase = (hue / 2) % 96;
+                        int p = phase % 32;
+                        int r = 0, g = 0, b = 0;
+                        if (phase < 32) { r = 31 - p; g = p * 2; b = 0; }
+                        else if (phase < 64) { r = 0; g = (31 - p) * 2; b = p; }
+                        else { r = p; g = 0; b = 31 - p; }
+                        unsigned short col = rgb565(r, g, b);
+                        hue++;
+
+                        for (int i = 0; i < 4; i++) {
+                            for (int py = -1; py <= 1; py++) {
+                                for (int px = -1; px <= 1; px++) {
+                                    gfx_memory[(pts[i][1] + py) * x_render + (pts[i][0] + px)] = col;
+                                }
                             }
                         }
                     }
+                    draw_cursor(pos_x, pos_y);
+                    update_screen();
                 }
-                draw_cursor(pos_x, pos_y);
-                update_screen();
             }
             else {
                 unsigned char sc = inb(0x60);
@@ -2007,11 +2055,11 @@ void kaleidoscope() {
                 }
                 if (ch == 'c') {
                     prev_cursor();
-    for (int y = win2_y + 15; y < win2_y + win2_h - 1; y++) {
-        for (int x = win2_x + 1; x < win2_x + win2_w - 1; x++) {
-            gfx_memory[y * x_render + x] = 0x0841;
-        }
-    }
+                    for (int y = win2_y + 15; y < win2_y + win2_h - 1; y++) {
+                        for (int x = win2_x + 1; x < win2_x + win2_w - 1; x++) {
+                            gfx_memory[y * x_render + x] = 0x0841;
+                        }
+                    }
                     draw_cursor(pos_x, pos_y);
                     update_screen();
                 }
@@ -4165,7 +4213,19 @@ void init_mouse() {
     wait_mouse(0);
     outb(0x64, 0xD4);
     wait_mouse(0);
-    outb(0x60, 0x00);
+    outb(0x60, 0x02);
+    wait_mouse(1);
+    inb(0x60);
+    wait_mouse(0);
+    outb(0x64, 0xD4);
+    wait_mouse(0);
+    outb(0x60, 0xF3);
+    wait_mouse(1);
+    inb(0x60);
+    wait_mouse(0);
+    outb(0x64, 0xD4);
+    wait_mouse(0);
+    outb(0x60, 100);
     wait_mouse(1);
     inb(0x60);
 }
