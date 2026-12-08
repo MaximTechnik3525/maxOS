@@ -803,7 +803,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
         if ((inb(0x71) & 0x80) == 0) {
             unsigned char raw_min = read_rtc_register(0x02);
             int m = bcd_to_binary(raw_min);
-            if (currentMin != m && drag == 0) {
+            if (currentMin != m && drag == 0 && menuOpened == 0) {
                 currentMin = m;
                 draw_window();
             }
