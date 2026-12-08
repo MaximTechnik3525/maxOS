@@ -1450,7 +1450,9 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
             }
         }
         update_screen();
-        sleep(system_delay);
+        if (system_delay > 0) {
+            sleep(system_delay);
+        }
     }
 }
 int score = 0;
@@ -2807,21 +2809,11 @@ int str_cmp(char* str1, char* str2) {
 }
 int shift_p = 0;
 void disk_marker() {
-    if (busy == 0) {
-        for (int y = 0; y < y_render; y++) {
-            for (int x = 0; x < x_render; x++) {
-                if ((x > 1100 && x < 1108) && y > 695 && y != 719 && ((x + y) & 1) == 0) {
-                    gfx_memory[y * x_render + x] = 0x03EA;
-                }
-            }
-        }
-    }
-    else if (busy == 1) {
-        for (int y = 0; y < y_render; y++) {
-            for (int x = 0; x < x_render; x++) {
-                if ((x > 1100 && x < 1108) && y > 695 && y != 719 && ((x + y) & 1) == 0) {
-                    gfx_memory[y * x_render + x] = 0x9000;
-                }
+    unsigned short col = (busy == 0) ? 0x03EA : 0x9000;
+    for (int y = 696; y < 719; y++) {
+        for (int x = 1101; x < 1108; x++) {
+            if (((x + y) & 1) == 0) {
+                gfx_memory[y * x_render + x] = col;
             }
         }
     }
@@ -3895,68 +3887,59 @@ void delete_file(int sec) {
     sectors--;
     createdFiles--;
 }
+
 void open_explorer() {
-        drag = 1;
-        explorer_opened = 1;
-        render_win();
-        int line = win2_y + 53;
-        int file_id = 1;
-        for (int i = 0; i < (sectors - 5000); i++) {
-            char str[77];
-            int currentFile = 5000 + i;
-            read(currentFile, str);
-            if (str[0] != '\0') {
-                char fileName[21];
-                for (int i = 0; i < 20; i++) {
-                    fileName[i] = '\0';
-                }
-                for (int char_id = 0; char_id < 20; char_id++) {
-                    if (str[char_id] == '\0') {
-                        break;
-                    }
-                    fileName[char_id] = str[char_id];
-                    fileName[20] = '\0';
-                }
-                print_string(fileName, win2_x + 10, line, 0x0000);
+    drag = 1;
+    explorer_opened = 1;
+    render_win();
+    int line = win2_y + 53;
+    int file_id = 1;
+    for (int i = 0; i < (sectors - 5000); i++) {
+        int currentFile = 5000 + i;
+        char ss[512] = {0};
+        read(currentFile, ss);
+        if (ss[0] != '\0') {
+            char fileName[21] = {0};
+            for (int i = 0; i < 20 && ss[i] != '\0'; i++) {
+                fileName[i] = ss[i];
             }
-            int real_size = 0;
-            char real_size_str[16];
-            char ss[512] = {0};
-            read(currentFile, ss);
-            for (int char_id = 0; char_id < 511; char_id++) {
-                if (ss[char_id] == '\0') { break; }
-                real_size++;
-            }
-            int_str(real_size, real_size_str);
-            print_string(real_size_str, win2_x + 572, line, 0x0000);
-            print_string("b", win2_x + 602, line, 0x0000);
-            if (str_in(ss, "#app#")) {
-                print_string("Script", win2_x + 700, line, 0x9000);
-            }
-            else {
-                print_string("Text", win2_x + 700, line, 0x0320);
-            }
-            char file_id_str[509];
-            char sector_str[10];
-            int_str(file_id, file_id_str);
-            int_str(currentFile, sector_str);
-            print_string(file_id_str, win2_x + 290, line, 0x0000);
-            print_string("/", win2_x + 300, line, 0x0000);
-            print_string(sector_str, win2_x + 310, line, 0x0000);
-            line += 15;
-            file_id++;
+            print_string(fileName, win2_x + 10, line, 0x0000);
         }
-        if (createdFiles == 0) { progressbar("0/10 files storage used", win2_x + 285); }
-        if (createdFiles == 1) { progressbar("1/10 files storage used", win2_x + 300); }
-        if (createdFiles == 2) { progressbar("2/10 files storage used", win2_x + 315); }
-        if (createdFiles == 3) { progressbar("3/10 files storage used", win2_x + 330); }
-        if (createdFiles == 4) { progressbar("4/10 files storage used", win2_x + 345); }
-        if (createdFiles == 5) { progressbar("5/10 files storage used", win2_x + 360); }
-        if (createdFiles == 6) { progressbar("6/10 files storage used", win2_x + 375); }
-        if (createdFiles == 7) { progressbar("7/10 files storage used", win2_x + 390); }
-        if (createdFiles == 8) { progressbar("8/10 files storage used", win2_x + 405); }
-        if (createdFiles == 9) { progressbar("9/10 files storage used", win2_x + 420); }
-        if (createdFiles == 10) { progressbar("10/10 files storage used", win2_x + 428); }
+        int real_size = 0;
+        while (real_size < 511 && ss[real_size] != '\0') {
+            real_size++;
+        }
+        char real_size_str[16];
+        int_str(real_size, real_size_str);
+        print_string(real_size_str, win2_x + 572, line, 0x0000);
+        print_string("b", win2_x + 602, line, 0x0000);
+        if (str_in(ss, "#app#")) {
+            print_string("Script", win2_x + 700, line, 0x9000);
+        }
+        else {
+            print_string("Text", win2_x + 700, line, 0x0320);
+        }
+        char file_id_str[16];
+        char sector_str[16];
+        int_str(file_id, file_id_str);
+        int_str(currentFile, sector_str);
+        print_string(file_id_str, win2_x + 290, line, 0x0000);
+        print_string("/", win2_x + 300, line, 0x0000);
+        print_string(sector_str, win2_x + 310, line, 0x0000);
+        line += 15;
+        file_id++;
+    }
+    if (createdFiles == 0) { progressbar("0/10 files storage used", win2_x + 285); }
+    if (createdFiles == 1) { progressbar("1/10 files storage used", win2_x + 300); }
+    if (createdFiles == 2) { progressbar("2/10 files storage used", win2_x + 315); }
+    if (createdFiles == 3) { progressbar("3/10 files storage used", win2_x + 330); }
+    if (createdFiles == 4) { progressbar("4/10 files storage used", win2_x + 345); }
+    if (createdFiles == 5) { progressbar("5/10 files storage used", win2_x + 360); }
+    if (createdFiles == 6) { progressbar("6/10 files storage used", win2_x + 375); }
+    if (createdFiles == 7) { progressbar("7/10 files storage used", win2_x + 390); }
+    if (createdFiles == 8) { progressbar("8/10 files storage used", win2_x + 405); }
+    if (createdFiles == 9) { progressbar("9/10 files storage used", win2_x + 420); }
+    if (createdFiles == 10) { progressbar("10/10 files storage used", win2_x + 428); }
 }
 
 void int_str(int num, char* str) {
@@ -4818,51 +4801,8 @@ void draw_window() {
     exp_select = 0;
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
-        unsigned short row_color = 0x10A2;
+        unsigned short row_color = get_bg_color(y);
         for (int x = 0; x < x_render; x++) {
-            if (theme == 1) { row_color = rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
-            if (theme == 2) { row_color = rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
-            if (theme == 3) { row_color = rgb565(16 + (y / 50), 8 + (y / 30), 2 + (y / 90)); }
-            if (theme == 4) { row_color = rgb565(16 + (y / 70), 16 + (y / 36), 18 + (y / 90)); }
-            if (theme == 5) { row_color = rgb565(0 + (y / 240), 22 + (y / 20), 12 + (y / 55)); }
-            if (theme == 6) { row_color = rgb565(2 + (y / 100), 14 + (y / 22), 6 + (y / 65)); }
-            if (theme == 7) { row_color = rgb565(14 + (y / 45), 4 + (y / 24), 10 + (y / 50)); }
-            if (theme == 8) { row_color = rgb565(17 + (y / 65), 24 + (y / 28), 4 + (y / 65)); }
-            if (theme == 9) { row_color = rgb565(7 + (y / 65), 0, 1); }
-            if (theme == 10) { row_color = rgb565(1 + (y / 300), 2 + (y / 160), 2 + (y / 180)); }
-            if (theme == 11) { row_color = rgb565(0 + (y / 140), 4 + (y / 14), 12 + (y / 38)); }
-            if (theme == 12) { row_color = rgb565(8 + (y / 32), 0 + (y / 120), 14 + (y / 38)); }
-            if (theme == 13) { row_color = rgb565(0 + (y / 90), 6 + (y / 12), 1); }
-            if (theme == 14) { row_color = rgb565(4 + (y / 38), 0 + (y / 80), 10 + (y / 35)); }
-            if (theme == 15) {
-                if (y < 420) {
-                    row_color = rgb565(6 + (y / 25), 0, 14 + (y / 45));
-                }
-                else {
-                    row_color = rgb565(22 + ((y - 420) / 35), 2 + ((y - 420) / 10), 24 - ((y - 420) / 15));
-                }
-            }
-            if (theme == 16) { row_color = rgb565(4 + (y / 28), 0, 1 + (y / 120)); }
-            if (theme == 17) { row_color = rgb565(0 + (y / 80), 8 + (y / 13), 6 + (y / 32)); }
-            if (theme == 18) { row_color = rgb565(10 + (y / 35), 1 + (y / 18), 2); }
-            if (theme == 19) { row_color = rgb565(0, 1 + (y / 22), 3 + (y / 32)); }
-            if (theme == 20) { row_color = rgb565(0 + (y / 34), 38 - (y / 22), 18 + (y / 60)); }
-            if (theme == 21) {
-            if (y < 450) {
-                row_color = rgb565(3 + (y / 30), 0, 0);
-            }
-            else {
-                row_color = rgb565(18 + ((y - 450) / 22), (y - 450) / 28, 0);
-            }
-            }
-            if (theme == 22) {
-                if (y < 420) {
-                    row_color = rgb565(0, 1 + (y / 140), 0);
-                }
-                else {
-                    row_color = rgb565(0, 4 + ((y - 420) / 22), 1 + ((y - 420) / 140));
-                }
-            }
             gfx_memory[row_offset + x] = row_color;
         }
     }
