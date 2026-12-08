@@ -1,5 +1,5 @@
 ========================================================================
-               maxOS v3.9 - OFFICIAL SCRIPTING DOCUMENTATION
+               maxOS v4.3 - OFFICIAL SCRIPTING DOCUMENTATION
 ========================================================================
 
 HOW TO CREATE AND RUN A SCRIPT:
@@ -11,7 +11,7 @@ HOW TO CREATE AND RUN A SCRIPT:
 IMPORTANT NOTES:
 * Maximum script size is 509 characters.
 * The "#" symbol is a strict separator for command arguments (for example: setx#512).
-* Warning: maxOS 3.9 gives scripts direct access to system memory and hardware ports. Incorrect coordinates or infinite loops can crash the system. Use at your own risk!
+* Warning: maxOS 4.3 gives scripts direct access to system memory and hardware ports. Incorrect coordinates or infinite loops can crash the system. Use at your own risk!
 
 ------------------------------------------------------------------------
 1. LOOPS
@@ -26,7 +26,7 @@ Loops repeat the entire command sequence a specified number of times.
 * for#150 - Repeats the script 150 times.
 
 ------------------------------------------------------------------------
-2. COORDINATES
+2. COORDINATES & RANDOMIZATION
 ------------------------------------------------------------------------
 Internal cursor variables (X = horizontal, Y = vertical) used for custom drawing.
 * setx#NUM - Sets the X coordinate to NUM (0 to 1279).
@@ -35,6 +35,8 @@ Internal cursor variables (X = horizontal, Y = vertical) used for custom drawing
 * -x#NUM   - Decreases the X coordinate by NUM.
 * +y#NUM   - Increases the Y coordinate by NUM.
 * -y#NUM   - Decreases the Y coordinate by NUM.
+* rndx     - Sets the X coordinate to a random value (0 to 1199).
+* rndy     - Sets the Y coordinate to a random value (0 to 649).
 
 ------------------------------------------------------------------------
 3. GRAPHICS & UI
@@ -45,6 +47,7 @@ Commands for drawing shapes, text, and custom windows on the screen.
 * sq#X#Y#W#H              - Draws a black rectangle at (X, Y) with width W and height H.
 * csq#x#y                 - Draws a 40x40 black square at the current (user_x, user_y) coordinates.
 * fscr#W#H                - Fills a screen area from (0, 0) to width W and height H with light window background color.
+* upd                     - Forces an immediate screen buffer refresh (useful for real-time animations inside loops).
 * ton                     - Enables the mouse cursor trail effect.
 * tof                     - Disables the mouse cursor trail effect.
 
@@ -66,11 +69,12 @@ Direct hardware control of the motherboard PC Speaker.
 * scoin                   - Plays the classic two-tone coin pickup sound effect.
 
 ------------------------------------------------------------------------
-6. SYSTEM CONTROL & POWER
+6. INPUT & SYSTEM CONTROL
 ------------------------------------------------------------------------
-Low-level hardware and storage commands.
+Keyboard input, timing, storage, and power commands.
+* waitk                   - Updates the screen and pauses execution until any keyboard key is pressed.
 * sleep#MS                - Pauses script execution for MS (milliseconds).
-* fmat                    - Formats all user storage sectors (5000-5010) to empty maxFS2 state.
+* fmat                    - Formats all user storage sectors (5000-5010) to empty maxFS3 state.
 * err                     - Triggers a critical system error screen (Code: 0x03) and reboots the PC.
 * rbt                     - Reboots the computer (if supported by hardware/emulator).
 * sht                     - Powers off the computer (if supported by ACPI/APM ports).

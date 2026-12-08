@@ -2408,6 +2408,39 @@ void execute_commands(char* str) {
             i = (int)(arg_ptr - str);
             continue;
         }
+        else if (str[i] == 'u' && str[i+1] == 'p' && str[i+2] == 'd') {
+            i += 3;
+            update_screen();
+        }
+        else if (str[i] == 'r' && str[i+1] == 'n' && str[i+2] == 'd' && str[i+3] == 'x') {
+            i += 4;
+            static unsigned int rnd = 1;
+            rnd = rnd * 1103515245 + 12345;
+            user_x = (rnd >> 16) % 1200;
+        }
+        else if (str[i] == 'r' && str[i+1] == 'n' && str[i+2] == 'd' && str[i+3] == 'y') {
+            i += 4;
+            static unsigned int rnd_y = 777;
+            rnd_y = rnd_y * 1103515245 + 12345;
+            user_y = (rnd_y >> 16) % 650;
+        }
+        else if (str[i] == 'w' && str[i+1] == 'a' && str[i+2] == 'i' && str[i+3] == 't' && str[i+4] == 'k') {
+            i += 5;
+            update_screen();
+            while (1) {
+                unsigned char st = inb(0x64);
+                if (st & 0x01) {
+                    if (st & 0x20) {
+                        inb(0x60);
+                        continue;
+                    }
+                    unsigned char sc = inb(0x60);
+                    if (sc < 0x80) {
+                        break;
+                    }
+                }
+            }
+        }
         else if (str[i] == '\n' || str[i] == '\r') {
             i++;
         }
