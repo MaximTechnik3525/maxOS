@@ -2916,6 +2916,21 @@ void read(int sector, char* output) {
 }
 int enter_counter = 0;
 int symbols_counter = 0;
+void note_t(char* text) {
+    render_win();
+    int is_saved = str_cmp(ftext, text);
+    int is_app = str_in(ftext, "#app#");
+    char* title = is_saved
+    ? (is_app ? "Notepad: scripting" : "Notepad: text file")
+    : (is_app ? "*Notepad: scripting" : "*Notepad: text file");
+    print_string(title, win2_x + 8, win2_y + 6, 0x0000);
+    print_string(title, win2_x + 7, win2_y + 5, 0xFFFF);
+    print_string(ftext, win2_x + 10, win2_y + 23, text_col);
+    int cur_x = win2_x + 10 + symbols_counter * 6;
+    int cur_y = win2_y + 23 + enter_counter * 15;
+    draw_char('_', cur_x, cur_y, text_col);
+    update_screen();
+}
 void filew() {
     drag = 1;
     char str[512] = {0};
@@ -2924,29 +2939,7 @@ void filew() {
     }
     w_mode = 1;
     notepad_opened = 1;
-    render_win();
-    if (str_cmp(ftext, str)) {
-        if (str_in(ftext, "#app#")) {
-            print_string("Notepad: scripting", 168, 183, 0x0000);
-            print_string("Notepad: scripting", 167, 182, 0xFFFF);
-        }
-        else {
-            print_string("Notepad: text file", 168, 183, 0x0000);
-            print_string("Notepad: text file", 167, 182, 0xFFFF);
-        }
-    }
-    else {
-        if (str_in(ftext, "#app#")) {
-            print_string("*Notepad: scripting", 168, 183, 0x0000);
-            print_string("*Notepad: scripting", 167, 182, 0xFFFF);
-        }
-        else {
-            print_string("*Notepad: text file", 168, 183, 0x0000);
-            print_string("*Notepad: text file", 167, 182, 0xFFFF);
-        }
-    }
-    print_string(ftext, 170, 200, text_col);
-    update_screen();
+    note_t(str);
     while (1) {
         unsigned char status = inb(0x64);
         if (status & 0x01) {
@@ -2965,29 +2958,7 @@ void filew() {
                         textid++;
                         ftext[textid] = '\0';
                         symbols_counter++;
-                        render_win();
-                        if (str_cmp(ftext, str)) {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("Notepad: scripting", 168, 183, 0x0000);
-                                print_string("Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("Notepad: text file", 168, 183, 0x0000);
-                                print_string("Notepad: text file", 167, 182, 0xFFFF);
-                            }
-                        }
-                        else {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("*Notepad: scripting", 168, 183, 0x0000);
-                                print_string("*Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("*Notepad: text file", 168, 183, 0x0000);
-                                print_string("*Notepad: text file", 167, 182, 0xFFFF);
-                            }
-                        }
-                        print_string(ftext, 170, 200, text_col);
-                        update_screen();
+                        note_t(str);
                     }
                 }
                 else if (ascii_char == 'B') {
@@ -3006,29 +2977,7 @@ void filew() {
                             symbols_counter--;
                         }
                         ftext[textid] = '\0';
-                        render_win();
-                        if (str_cmp(ftext, str)) {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("Notepad: scripting", 168, 183, 0x0000);
-                                print_string("Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("Notepad: text file", 168, 183, 0x0000);
-                                print_string("Notepad: text file", 167, 182, 0xFFFF);
-                            }
-                        }
-                        else {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("*Notepad: scripting", 168, 183, 0x0000);
-                                print_string("*Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("*Notepad: text file", 168, 183, 0x0000);
-                                print_string("*Notepad: text file", 167, 182, 0xFFFF);
-                            }
-                        }
-                        print_string(ftext, 170, 200, text_col);
-                        update_screen();
+                        note_t(str);
                     }
                 }
                 if (ascii_char == 'B' && shift_p == 1) {
@@ -3036,75 +2985,35 @@ void filew() {
                     enter_counter = 0;
                     symbols_counter = 0;
                     ftext[0] = '\0';
+                    note_t(str);
                 }
-                if (shift_p == 1 && ascii_char != '00') {
+                if (shift_p == 1 && ascii_char != 0) {
+                    if (ascii_char == 'F') { text_col = 0x0000; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
+                    if (ascii_char == 'S') { text_col = 0x0112; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
+                    if (ascii_char == 'T') { text_col = 0x9000; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
+                    if (ascii_char == 'G') { text_col = 0x9400; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
+                    if (ascii_char == 'C') { text_col = 0x0320; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
                     if (symbols_counter < 70 && textid < 509) {
                         symbols_counter++;
                         if (ascii_char == '=') { ftext[textid] = '+'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '1') { ftext[textid] = '!'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '2') { ftext[textid] = '@'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '3') { ftext[textid] = '#'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '4') { ftext[textid] = '$'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '5') { ftext[textid] = '%'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '6') { ftext[textid] = '^'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '7') { ftext[textid] = '&'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '8') { ftext[textid] = '*'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '9') { ftext[textid] = '('; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == '0') { ftext[textid] = ')'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'F') { text_col = 0x0000; print_string(ftext, 170, 200, text_col); }
-                        if (ascii_char == 'S') { text_col = 0x0112; print_string(ftext, 170, 200, text_col); }
-                        if (ascii_char == 'T') { text_col = 0x9000; print_string(ftext, 170, 200, text_col); }
-                        if (ascii_char == 'G') { text_col = 0x9400; print_string(ftext, 170, 200, text_col); }
-                        if (ascii_char == 'C') { text_col = 0x0320; print_string(ftext, 170, 200, text_col); }
-                        if (ascii_char == 'q') { ftext[textid] = 'Q'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'w') { ftext[textid] = 'W'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'e') { ftext[textid] = 'E'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'r') { ftext[textid] = 'R'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 't') { ftext[textid] = 'T'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'y') { ftext[textid] = 'Y'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'u') { ftext[textid] = 'U'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'i') { ftext[textid] = 'I'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'o') { ftext[textid] = 'O'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'p') { ftext[textid] = 'P'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'a') { ftext[textid] = 'A'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 's') { ftext[textid] = 'S'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'd') { ftext[textid] = 'D'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'f') { ftext[textid] = 'F'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'g') { ftext[textid] = 'G'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'h') { ftext[textid] = 'H'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'j') { ftext[textid] = 'J'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'k') { ftext[textid] = 'K'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'l') { ftext[textid] = 'L'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'z') { ftext[textid] = 'Z'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'x') { ftext[textid] = 'X'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'c') { ftext[textid] = 'C'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'v') { ftext[textid] = 'V'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'b') { ftext[textid] = 'B'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'n') { ftext[textid] = 'N'; textid++; ftext[textid] = '\0'; }
-                        if (ascii_char == 'm') { ftext[textid] = 'M'; textid++; ftext[textid] = '\0'; }
-                        render_win();
-                        if (str_cmp(ftext, str)) {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("Notepad: scripting", 168, 183, 0x0000);
-                                print_string("Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("Notepad: text file", 168, 183, 0x0000);
-                                print_string("Notepad: text file", 167, 182, 0xFFFF);
-                            }
+                        else if (ascii_char == '1') { ftext[textid] = '!'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '2') { ftext[textid] = '@'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '3') { ftext[textid] = '#'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '4') { ftext[textid] = '$'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '5') { ftext[textid] = '%'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '6') { ftext[textid] = '^'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '7') { ftext[textid] = '&'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '8') { ftext[textid] = '*'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '9') { ftext[textid] = '('; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char == '0') { ftext[textid] = ')'; textid++; ftext[textid] = '\0'; }
+                        else if (ascii_char >= 'a' && ascii_char <= 'z') {
+                            ftext[textid++] = ascii_char - 32;
                         }
                         else {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("*Notepad: scripting", 168, 183, 0x0000);
-                                print_string("*Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("*Notepad: text file", 168, 183, 0x0000);
-                                print_string("*Notepad: text file", 167, 182, 0xFFFF);
-                            }
+                            symbols_counter--;
                         }
-                        print_string(ftext, 170, 200, text_col);
-                        update_screen();
+                        ftext[textid] = '\0';
+                        note_t(str);
                     }
                 }
                 else if (shift_p == 0 && enter_counter < 24 && ascii_char == '\E') {
@@ -3113,29 +3022,7 @@ void filew() {
                     ftext[textid] = '\0';
                     enter_counter++;
                     symbols_counter = 0;
-                    render_win();
-                        if (str_cmp(ftext, str)) {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("Notepad: scripting", 168, 183, 0x0000);
-                                print_string("Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("Notepad: text file", 168, 183, 0x0000);
-                                print_string("Notepad: text file", 167, 182, 0xFFFF);
-                            }
-                        }
-                        else {
-                            if (str_in(ftext, "#app#")) {
-                                print_string("*Notepad: scripting", 168, 183, 0x0000);
-                                print_string("*Notepad: scripting", 167, 182, 0xFFFF);
-                            }
-                            else {
-                                print_string("*Notepad: text file", 168, 183, 0x0000);
-                                print_string("*Notepad: text file", 167, 182, 0xFFFF);
-                            }
-                        }
-                        print_string(ftext, 170, 200, text_col);
-                        update_screen();
+                    note_t(str);
                 }
                 else if (ascii_char == 'F') {
                     if (createdFiles < 10 && disk_exists == 1) {
@@ -3148,11 +3035,6 @@ void filew() {
                         createdFiles++;
                         break;
                     }
-                    else {
-                        play_sound(100); sleep(60); no_sound();
-                        sleep(60);
-                        play_sound(100); sleep(60); no_sound();
-                    }
                 }
                 else if (ascii_char == 'S') {
                     if (createdFiles < 10 && disk_exists == 1) {
@@ -3163,11 +3045,6 @@ void filew() {
                         sectors++;
                         createdFiles++;
                         break;
-                    }
-                    else {
-                        play_sound(100); sleep(60); no_sound();
-                        sleep(60);
-                        play_sound(100); sleep(60); no_sound();
                     }
                 }
                 else if (ascii_char == 'E') {
