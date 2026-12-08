@@ -2629,6 +2629,15 @@ void render_win() {
 						else { continue; }
 					}
 					else if (y < win2_y + 203) { gfx_memory[y * x_render + x] = 0xFF9E; }
+                    else if (y == 455) { gfx_memory[y * x_render + x] = 0xFF9E; }
+                    else if (y > win2_y + 455) {
+                        if (((x + y) & 1) == 0) {
+                            gfx_memory[y * x_render + x] = 0x18C3;
+                        }
+                        else {
+                            continue;
+                        }
+                    }
 					else if (y < end_y - 1) { gfx_memory[y * x_render + x] = 0xF77D; }
 					else { gfx_memory[y * x_render + x] = 0x0000; }
 				}
@@ -2640,15 +2649,15 @@ void render_win() {
             }
             print_string("[F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Make script, [ESC]-Exit", win2_x + 11, win2_y + 466, 0x0000);
             print_string("[F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Make script, [ESC]-Exit", win2_x + 10, win2_y + 465, 0xFFFF);
-			print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all", win2_x + 11, win2_y + 487, 0x0000);
-            print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all", win2_x + 10, win2_y + 486, 0xFFFF);
+			print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all, #app#-Make app", win2_x + 11, win2_y + 487, 0x0000);
+            print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all, #app#-Make app", win2_x + 10, win2_y + 486, 0xFFFF);
             print_string("Ink:", win2_x + 905, win2_y + 487, 0x0000);
             print_string("Ink:", win2_x + 904, win2_y + 486, 0xFFFF);
 			int_str(textid, len_str);
 			print_string(len_str, 1047, 183, 0x0000);
 			print_string(len_str, 1046, 182, 0xFFFF);
-			print_string("/509B", 1066, 183, 0x0000);
-			print_string("/509B", 1065, 182, 0xFFFF);
+			print_string("/509b", 1066, 183, 0x0000);
+			print_string("/509b", 1065, 182, 0xFFFF);
 		}
 		else if (explorer_opened == 1) {
 			print_string("Explorer: Shift+[F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 8, win2_y + 6, 0x0000);
@@ -3060,6 +3069,17 @@ void filew() {
                     draw_window();
                     open_file(1);
                     break;
+                }
+                else if (shift == 0 && ascii_char == 'G') {
+                    if (symbols_counter <= 65 && textid <= 504) {
+                        char* tag = "#app#";
+                        for (int k = 0; k < 5; k++) {
+                            ftext[textid++] = tag[k];
+                            symbols_counter++;
+                        }
+                        ftext[textid] = '\0';
+                        note_t(str);
+                    }
                 }
             }
         }
