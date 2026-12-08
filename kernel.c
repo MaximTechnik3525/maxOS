@@ -1321,17 +1321,12 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                     else if (ascii_char == 'h' && synth_opened == 1) {
                         play_sound(100); sleep(150); play_sound(200); sleep(150); play_sound(400); sleep(150); play_sound(600); sleep(150); play_sound(50); sleep(200); no_sound();
                     }
-                    if (ascii_char == 'f' && explorer_opened == 1) {
+                    if (shift == 1 && ascii_char == 'f' && explorer_opened == 1) {
                         createdFiles = 0;
                         for (int i = 5000; i < 5011; i++) {
                             write("", i);
                         }
-                        sectors = 5000;
-                        play_sound(300); sleep(50); no_sound(); 
-                        sleep(50);
-                        play_sound(300); sleep(50); no_sound(); 
-                        sleep(50);
-                        play_sound(300); sleep(50); no_sound(); 
+                        sectors = 5000; 
                         open_explorer();
                     }
                     if (ascii_char == '1' && shift == 1 && cursor_speed_counter > 1 && panel_opened == 1) {
@@ -2466,14 +2461,16 @@ void render_win() {
 			print_string("/ 509 b", 1065, 182, 0xFFFF);
 		}
 		else if (explorer_opened == 1) {
-			print_string("Explorer: [F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Explorer: [F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 7, win2_y + 5, 0xFFFF);
+			print_string("Explorer: Shift+[F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 8, win2_y + 6, 0x0000);
+			print_string("Explorer: Shift+[F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string("File:", win2_x + 20, win2_y + 29, 0x0000);
 			print_string("ID / Sector:", win2_x + 280, win2_y + 29, 0x0000);
 			print_string("Size:", win2_x + 566, win2_y + 29, 0x0000);
+			print_string("Type:", win2_x + 701, win2_y + 29, 0x0000);
 			print_string("File:", win2_x + 19, win2_y + 28, 0xFFFF);
 			print_string("ID / Sector:", win2_x + 279, win2_y + 28, 0xFFFF);
 			print_string("Size:", win2_x + 565, win2_y + 28, 0xFFFF);
+			print_string("Type:", win2_x + 700, win2_y + 28, 0xFFFF);
 		}
 		else if (power_opened == 1) {
 			print_string("Power control", win2_x + 8, win2_y + 6, 0x0000);
@@ -2632,7 +2629,7 @@ void render_win() {
 				print_string("Disk not found! Press ESC to close this window", win2_x + 10, win2_y + 23, 0x9000);
 			}
 		}
-	}
+	}   
 }
 
 void open_file(int sector) 
@@ -3801,6 +3798,12 @@ void open_explorer() {
             int_str(real_size, real_size_str);
             print_string(real_size_str, win2_x + 572, line, 0x0000);
             print_string("b", win2_x + 602, line, 0x0000);
+            if (str_in(ss, "#app#")) {
+                print_string("Script", win2_x + 700, line, 0x9000);
+            }
+            else {
+                print_string("Text", win2_x + 700, line, 0x0320);
+            }
             char file_id_str[509];
             char sector_str[10];
             int_str(file_id, file_id_str);
