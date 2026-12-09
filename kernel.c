@@ -2861,8 +2861,7 @@ void note_t(char* text) {
     char* title = is_saved
     ? (is_app ? "Notepad: scripting" : "Notepad: text file")
     : (is_app ? "*Notepad: scripting" : "*Notepad: text file");
-    print_string(title, win2_x + 8, win2_y + 6, 0x0000);
-    print_string(title, win2_x + 7, win2_y + 5, 0xFFFF);
+    str_shadow(title, win2_x + 7, win2_y + 5, 0xFFFF);
     print_string(ftext, win2_x + 10, win2_y + 23, text_col);
     int cur_x = win2_x + 10 + symbols_counter * 6;
     int cur_y = win2_y + 23 + enter_counter * 15;
@@ -2890,7 +2889,7 @@ void filew() {
             else if (scan_code == 0xAA || scan_code == 0xB6) { shift_p = 0; }
             if (scan_code < 0x80 && w_mode == 1 && drag != 2 && scan_code != 0x2A && scan_code != 0x36 && scan_code != 0xAA && scan_code != 0xB6) {
                 char ascii_char = scan_code_to_ascii(scan_code);
-                if (shift_p == 0 && ascii_char != 'E' && ascii_char != 'F' && ascii_char != 'B' && ascii_char != 'S' && ascii_char != 'U' && ascii_char != 'D' && ascii_char != 'L' && ascii_char != 'R' && ascii_char != 'T' && ascii_char != 'G' && ascii_char != 'C' && ascii_char != 'O' && ascii_char != 'M' && ascii_char != 'N') {
+                if (ascii_char != 0 && shift_p == 0 && ascii_char != 'E' && ascii_char != 'F' && ascii_char != 'B' && ascii_char != 'S' && ascii_char != 'U' && ascii_char != 'D' && ascii_char != 'L' && ascii_char != 'R' && ascii_char != 'T' && ascii_char != 'G' && ascii_char != 'C' && ascii_char != 'O' && ascii_char != 'M' && ascii_char != 'N') {
                     if (symbols_counter < 70 && textid < 509) {
                         ftext[textid] = ascii_char;
                         textid++;
@@ -2899,7 +2898,7 @@ void filew() {
                         note_t(str);
                     }
                 }
-                else if (ascii_char == 'B') {
+                else if (ascii_char != 0 && ascii_char == 'B') {
                     if (textid > 0) {
                         textid--;
                         if (ftext[textid] == '\n') {
@@ -2918,14 +2917,14 @@ void filew() {
                         note_t(str);
                     }
                 }
-                if (ascii_char == 'B' && shift_p == 1) {
+                if (ascii_char != 0 && ascii_char == 'B' && shift_p == 1) {
                     textid = 0;
                     enter_counter = 0;
                     symbols_counter = 0;
                     ftext[0] = '\0';
                     note_t(str);
                 }
-                if (shift_p == 1 && ascii_char != 0) {
+                if (ascii_char != 0 && shift_p == 1 && ascii_char != 0) {
                     if (ascii_char == 'F') { text_col = 0x0000; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
                     if (ascii_char == 'S') { text_col = 0x0112; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
                     if (ascii_char == 'T') { text_col = 0x9000; print_string(ftext, 170, 200, text_col); note_t(str); continue; }
@@ -2954,7 +2953,7 @@ void filew() {
                         note_t(str);
                     }
                 }
-                else if (shift_p == 0 && enter_counter < 24 && ascii_char == '\E') {
+                else if (ascii_char != 0 && shift_p == 0 && enter_counter < 24 && ascii_char == '\E') {
                     ftext[textid] = '\n';
                     textid++;
                     ftext[textid] = '\0';
@@ -2962,7 +2961,7 @@ void filew() {
                     symbols_counter = 0;
                     note_t(str);
                 }
-                else if (ascii_char == 'F') {
+                else if (ascii_char != 0 && ascii_char == 'F') {
                     if (createdFiles < 10 && disk_exists == 1) {
                         write(ftext, sectors);
                         w_mode = 0;
@@ -2974,7 +2973,7 @@ void filew() {
                         break;
                     }
                 }
-                else if (ascii_char == 'S') {
+                else if (ascii_char != 0 && ascii_char == 'S') {
                     if (createdFiles < 10 && disk_exists == 1) {
                         write(ftext, sectors);
                         w_mode = 0;
@@ -2986,21 +2985,21 @@ void filew() {
                         break;
                     }
                 }
-                else if (ascii_char == 'E') {
+                else if (ascii_char != 0 && ascii_char == 'E') {
                     w_mode = 0;
                     notepad_opened = 0;
                     drag = 0;
                     draw_window();
                     break;
                 }
-                else if (ascii_char == 'T') {
+                else if (ascii_char != 0 && ascii_char == 'T') {
                     w_mode = 0;
                     notepad_opened = 0;
                     draw_window();
                     open_file(1);
                     break;
                 }
-                else if (shift == 0 && ascii_char == 'G') {
+                else if (ascii_char != 0 && shift == 0 && ascii_char == 'G') {
                     if (symbols_counter <= 65 && textid <= 504) {
                         char* tag = "#app#";
                         for (int k = 0; k < 5; k++) {
@@ -4858,20 +4857,23 @@ void pass_visual() {
     int end_y = win2_y + win2_h;
 	int end_x = win2_x + win2_w;
     render_win();
-    glass_card(win2_x + 1, win2_y + 448, end_x - 1, end_y - 1);
     str_shadow("Password setup", 167, 182, 0xFFFF);
+    int cur_x = win2_x + 10 + textid2 * 6;
+    int cur_y = win2_y + 23;
+    draw_char('_', cur_x, cur_y, 0x0000);
+    glass_card(win2_x + 1, win2_y + 448, end_x - 1, end_y - 1);
     str_shadow("Information", win2_x + 10, win2_y + 454, 0xFFFF);
     str_shadow("[Enter]-Set password, [ESC]-Exit.", 170, win2_y + 475, 0xFFFF);
-    str_shadow("Please, remember your password. You can't login without it!", 170, win2_y + 492, 0x9000);
+    str_shadow("Please, remember your password. You can't login without it!", 170, win2_y + 492, 0xF800);
     print_string(ftext2, 170, 200, 0x0000);
     update_screen();
 }
 
 void pass() {
-        w_mode = 1;
-        drag = 1;
-        pass_visual();
-        while (1) {
+    w_mode = 1;
+    drag = 1;
+    pass_visual();
+    while (1) {
             unsigned char status = inb(0x64);
             if (status & 0x01) {
                 if (status & 0x20) {
@@ -4883,7 +4885,7 @@ void pass() {
                 else if (scan_code == 0xAA || scan_code == 0xB6) { shift_p = 0; }
                 if (scan_code < 0x80 && w_mode == 1 && drag != 2 && scan_code != 0x2A && scan_code != 0x36 && scan_code != 0xAA && scan_code != 0xB6) {
                     char ascii_char = scan_code_to_ascii(scan_code);
-                    if (shift_p == 0 && ascii_char != '\E' && ascii_char != 'E' && ascii_char != 'F' && ascii_char != 'B' && ascii_char != 'S' && ascii_char != 'U' && ascii_char != 'D' && ascii_char != 'L' && ascii_char != 'R' && ascii_char != 'T' && ascii_char != 'G' && ascii_char != 'C' && ascii_char != 'O' && ascii_char != 'M' && ascii_char != 'N') {
+                    if (ascii_char != 0 && shift_p == 0 && ascii_char != '\E' && ascii_char != 'E' && ascii_char != 'F' && ascii_char != 'B' && ascii_char != 'S' && ascii_char != 'U' && ascii_char != 'D' && ascii_char != 'L' && ascii_char != 'R' && ascii_char != 'T' && ascii_char != 'G' && ascii_char != 'C' && ascii_char != 'O' && ascii_char != 'M' && ascii_char != 'N') {
                         if (textid2 < 10) {
                             ftext2[textid2] = ascii_char;
                             textid2++;
@@ -4891,204 +4893,77 @@ void pass() {
                             pass_visual();
                         }
                     }
-                    else if (ascii_char == 'B') {
+                    else if (ascii_char != 0 && ascii_char == 'B') {
                         if (textid2 > 0) {
                             textid2--;
                             ftext2[textid2] = '\0';
                             pass_visual();
                         }
                     }
-                    if (shift_p == 1 && ascii_char != '00') {
+                    if (ascii_char != 0 && shift_p == 1 && ascii_char != 0) {
                         if (textid2 < 10) {
                             if (ascii_char == '=') {
                                 ftext2[textid2] = '+';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '1') {
+                            else if (ascii_char == '1') {
                                 ftext2[textid2] = '!';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '2') {
+                            else if (ascii_char == '2') {
                                 ftext2[textid2] = '@';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '3') {
+                            else if (ascii_char == '3') {
                                 ftext2[textid2] = '#';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '4') {
+                            else if (ascii_char == '4') {
                                 ftext2[textid2] = '$';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '5') {
+                            else if (ascii_char == '5') {
                                 ftext2[textid2] = '%';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '6') {
+                            else if (ascii_char == '6') {
                                 ftext2[textid2] = '^';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '7') {
+                            else if (ascii_char == '7') {
                                 ftext2[textid2] = '&';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '8') {
+                            else if (ascii_char == '8') {
                                 ftext2[textid2] = '*';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '9') {
+                            else if (ascii_char == '9') {
                                 ftext2[textid2] = '(';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == '0') {
+                            else if (ascii_char == '0') {
                                 ftext2[textid2] = ')';
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-                            if (ascii_char == 'q') {
-                                ftext2[textid2] = 'Q';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'w') {
-                                ftext2[textid2] = 'W';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'e') {
-                                ftext2[textid2] = 'E';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'r') {
-                                ftext2[textid2] = 'R';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 't') {
-                                ftext2[textid2] = 'T';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'y') {
-                                ftext2[textid2] = 'Y';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'u') {
-                                ftext2[textid2] = 'U';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'i') {
-                                ftext2[textid2] = 'I';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'o') {
-                                ftext2[textid2] = 'O';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'p') {
-                                ftext2[textid2] = 'P';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'a') {
-                                ftext2[textid2] = 'A';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 's') {
-                                ftext2[textid2] = 'S';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'd') {
-                                ftext2[textid2] = 'D';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'f') {
-                                ftext2[textid2] = 'F';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'g') {
-                                ftext2[textid2] = 'G';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'h') {
-                                ftext2[textid2] = 'H';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'j') {
-                                ftext2[textid2] = 'J';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'k') {
-                                ftext2[textid2] = 'K';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'l') {
-                                ftext2[textid2] = 'L';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'z') {
-                                ftext2[textid2] = 'Z';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'x') {
-                                ftext2[textid2] = 'X';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'c') {
-                                ftext2[textid2] = 'C';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'v') {
-                                ftext2[textid2] = 'V';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'b') {
-                                ftext2[textid2] = 'B';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'n') {
-                                ftext2[textid2] = 'N';
-                                textid2++;
-                                ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'm') {
-                                ftext2[textid2] = 'M';
-                                textid2++;
-                                ftext2[textid2] = '\0';
+                            else if (ascii_char >= 'a' && ascii_char <= 'z') {
+                                ftext2[textid2++] = ascii_char - 32;
                             }
                             pass_visual();
                         }
                     }
-                    else if (ascii_char == '\E') {
+                    else if (ascii_char != 0 && ascii_char == '\E') {
                         if (disk_exists == 1) {
                             write(ftext2, 5012);
                             w_mode = 0;
@@ -5097,7 +4972,7 @@ void pass() {
                             break;
                         }
                     }
-                    else if (ascii_char == 'E') {
+                    else if (ascii_char != 0 && ascii_char == 'E') {
                         w_mode = 0;
                         drag = 0;
                         draw_window();
@@ -5106,7 +4981,7 @@ void pass() {
                 }
             }
         }
-    }
+}
 
 void login_visual() {
     for (int y = 0; y < y_render; y++) {
@@ -5202,7 +5077,7 @@ void login_screen() {
                 else if (scan_code == 0xAA || scan_code == 0xB6) { shift_p = 0; }
                 if (scan_code < 0x80 && w_mode == 1 && drag != 2 && scan_code != 0x2A && scan_code != 0x36 && scan_code != 0xAA && scan_code != 0xB6) {
                     char ascii_char = scan_code_to_ascii(scan_code);
-                    if (shift_p == 0 && ascii_char != '\E' && ascii_char != 'E' && ascii_char != 'F' && ascii_char != 'B' && ascii_char != 'S' && ascii_char != 'U' && ascii_char != 'D' && ascii_char != 'L' && ascii_char != 'R' && ascii_char != 'T' && ascii_char != 'G' && ascii_char != 'C' && ascii_char != 'O' && ascii_char != 'M' && ascii_char != 'N') {
+                    if (ascii_char != 0 && shift_p == 0 && ascii_char != '\E' && ascii_char != 'E' && ascii_char != 'F' && ascii_char != 'B' && ascii_char != 'S' && ascii_char != 'U' && ascii_char != 'D' && ascii_char != 'L' && ascii_char != 'R' && ascii_char != 'T' && ascii_char != 'G' && ascii_char != 'C' && ascii_char != 'O' && ascii_char != 'M' && ascii_char != 'N') {
                         if (textid2 < 10) {
                             ftext2[textid2] = ascii_char;
                             textid2++;
@@ -5210,14 +5085,14 @@ void login_screen() {
                             login_visual();
                         }
                     }
-                    else if (ascii_char == 'B') {
+                    else if (ascii_char != 0 && ascii_char == 'B') {
                         if (textid2 > 0) {
                             textid2--;
                             ftext2[textid2] = '\0';
                         }
                         login_visual();
                     }
-                    if (shift_p == 1 && ascii_char != '00') {
+                    if (shift_p == 1 && ascii_char != 0) {
                         if (textid2 < 10) {
                             if (ascii_char == '=') {
                                 ftext2[textid2] = '+';
@@ -5427,18 +5302,13 @@ void login_screen() {
                             login_visual();
                         }
                     }
-                    else if (ascii_char == '\E') {
+                    else if (ascii_char == '\E' && ascii_char != 0) {
                         if (disk_exists == 1 && str_cmp(ftext2, read_pass)) {
                             sleep(250);
                             w_mode = 0;
                             drag = 0;
                             draw_window();
                             break;
-                        }
-                        else {
-                            play_sound(100); sleep(60); no_sound();
-                            sleep(60);
-                            play_sound(100); sleep(60); no_sound();
                         }
                     }
                 }
