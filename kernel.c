@@ -2540,7 +2540,7 @@ void render_win() {
 			else {
 				str_shadow("Disk for read and write not found!", win2_x + 64, win2_y + 134, 0xF800);
 			}
-			str_shadow("OS: maxOS 4.3 build 171248", win2_x + 28, win2_y + 154, 0xFFFF);
+			str_shadow("OS: maxOS 4.3 build 181439", win2_x + 28, win2_y + 154, 0xFFFF);
 			int up_m = uptime_sec / 60;
 			int up_s = uptime_sec % 60;
 			char up_m_str[10];
@@ -4872,7 +4872,6 @@ void pass() {
         drag = 1;
         pass_visual();
         while (1) {
-            update_screen();
             unsigned char status = inb(0x64);
             if (status & 0x01) {
                 if (status & 0x20) {
