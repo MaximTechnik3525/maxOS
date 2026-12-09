@@ -726,6 +726,7 @@ void delete_file(int sec);
 int ctrl = 0;
 void copy_file(int sec);
 void kaleidoscope();
+void str_shadow(char* str, int x, int y, unsigned short col);
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -2502,6 +2503,45 @@ void execute_commands(char* str) {
 }
 char len_str[10];
 
+void glass_card(int x1, int y1, int x2, int y2) {
+    for (int y = y1; y < y2; y++) {
+        unsigned short bg = get_bg_color(y);
+        for (int x = x1; x < x2; x++) {
+            gfx_memory[y * x_render + x] = bg;
+        }
+    }
+    for (int y = y1; y < y2; y++) {
+        for (int x = x1; x < x2; x++) {
+            if (y == y1 || y == y2 - 1 || x == x1 || x == x2 - 1) {
+                gfx_memory[y * x_render + x] = 0xC618;
+            }
+            else if (y < y1 + 8) {
+                if (((x + y) & 1) == 0) {
+                    gfx_memory[y * x_render + x] = 0x5AEB;
+                }
+            }
+            else if (y < y1 + 20) {
+                if (((x + y) & 1) == 0) {
+                    gfx_memory[y * x_render + x] = 0x10A2;
+                }
+            }
+            else if (y == y1 + 20) {
+                gfx_memory[y * x_render + x] = 0xFF9E;
+            }
+            else {
+                if (((x + y) & 1) == 0) {
+                    gfx_memory[y * x_render + x] = 0x18C3;
+                }
+            }
+        }
+    }
+}
+
+void str_shadow(char* str, int x, int y, unsigned short col) {
+    print_string(str, x + 1, y + 1, 0x0000);
+    print_string(str, x, y, col);
+}
+
 void render_win() {
 	if (glitch == 0 && drag != 0) {
 		int end_y = win2_y + win2_h;
@@ -2554,51 +2594,69 @@ void render_win() {
 			}
 		}
 		if (help_opened == 1) {
-			print_string("Help", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Help", win2_x + 7, win2_y + 5, 0xFFFF);
-			print_string("Mouse or arrows to move cursor.", win2_x + 10, win2_y + 23, 0x0000);
-			print_string("Esc to redraw desktop and close windows.", win2_x + 10, win2_y + 38, 0x0000);
-			print_string("E or LMB to click.", win2_x + 10, win2_y + 53, 0x0000);
-			print_string("F1 to save and run, F2 to save and exit, F3 to preview file in notepad.", win2_x + 10, win2_y + 68, 0x0000);
-			print_string("Shift + L to open lock screen.", win2_x + 10, win2_y + 83, 0x0000);
-			print_string("You can move windows with cursor on window's title.", win2_x + 10, win2_y + 98, 0x0000);
+            glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+            glass_card(win2_x + 16, win2_y + 24, win2_x + win2_w - 16, win2_y + 188);
+            glass_card(win2_x + 16, win2_y + 200, win2_x + win2_w - 16, win2_y + 462);
+			str_shadow("Help center", win2_x + 7, win2_y + 5, 0xFFFF);
+            str_shadow("Navigation and window management", win2_x + 28, win2_y + 30, 0xFFFF);
+			str_shadow("[Mouse] or [Arrows] - Move the cursor.", win2_x + 28, win2_y + 54, 0xFFFF);
+            str_shadow("[E] or [LMB] - Cursor click.", win2_x + 28, win2_y + 74, 0xFFFF);
+			str_shadow("[ESC] - Close the active window and redraw the desktop.", win2_x + 28, win2_y + 94, 0xFFFF);
+            str_shadow("Hold [LMB] on a window's title to move it.", win2_x + 28, win2_y + 114, 0xFFFF);
+			str_shadow("Shift + [L] - Lock the current session (requires password).", win2_x + 28, win2_y + 134, 0xFFFF);
+            str_shadow("Application shortcuts", win2_x + 27, win2_y + 206, 0xFFFF);
+            str_shadow("File explorer: [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, Shift+[F]-Format.", win2_x + 28, win2_y + 232, 0xFFFF);
+            str_shadow("Notepad: [F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Insert #app#.", win2_x + 28, win2_y + 254, 0xFFFF);
+            str_shadow("Notepad style: Shift+[F1-F5]-Ink color, Shift+[BACKSPACE]-Clear all text.", win2_x + 28, win2_y + 276, 0xFFFF);
+            str_shadow("Control panel: Shift+[-/+]-Change color scheme, Shift+[1/2]-Cursor speed.", win2_x + 28, win2_y + 298, 0xFFFF);
+            str_shadow("Control panel: Shift+[W/E]-Stars, Shift+[K/L]-Matrix, Shift+[N/B]-Night light.", win2_x + 28, win2_y + 320, 0xFFFF);
+            str_shadow("Kaleidoscope: [Mouse]-Draw, [C]-Clear.", win2_x + 28, win2_y + 342, 0xFFFF);
+            str_shadow("3D Engine: [W/S]-Zoom camera.", win2_x + 28, win2_y + 364, 0xFFFF);
+            str_shadow("Synthesizer: [1-0]-Play notes (hold to sustain), [A, S, D, F, G, H]-Sound FX.", win2_x + 28, win2_y + 386, 0xFFFF);
+            str_shadow("Calculator: [0-9]-Digits, [+, -, *, /]-Operators, [Enter]-Solve, [C]-Clear.", win2_x + 28, win2_y + 408, 0xFFFF);
+            str_shadow("maxOS 4.3 | Press [ESC] to close help.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (info_opened == 1) {
-			print_string("Hardware information. Press Esc to close.", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Hardware information. Press Esc to close.", win2_x + 7, win2_y + 5, 0xFFFF);
-			print_string("Your CPU:", win2_x + 10, win2_y + 23, 0x0000);
-			print_string(cpu_name, win2_x + 70, win2_y + 23, 0x0000);
-			print_string("Total RAM (MB):", win2_x + 10, win2_y + 38, 0x0000);
-			print_string(ram, win2_x + 106, win2_y + 38, 0x0000);
-			print_string("Bootloader:", win2_x + 10, win2_y + 53, 0x0000);
-			print_string(bootloader, win2_x + 82, win2_y + 53, 0x0000);
-			print_string("APM support:", win2_x + 10, win2_y + 68, 0x0000);
+			glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+			glass_card(win2_x + 16, win2_y + 24, win2_x + win2_w - 16, win2_y + 206);
+			glass_card(win2_x + 16, win2_y + 218, win2_x + win2_w - 16, win2_y + 462);
+			str_shadow("Hardware information", win2_x + 7, win2_y + 5, 0xFFFF);
+			str_shadow("Main information", win2_x + 28, win2_y + 30, 0xFFFF);
+			str_shadow("Your CPU:", win2_x + 28, win2_y + 54, 0xFFFF);
+			str_shadow(cpu_name, win2_x + 88, win2_y + 54, 0xFF9E);
+			str_shadow("Total RAM (MB):", win2_x + 28, win2_y + 74, 0xFFFF);
+			str_shadow(ram, win2_x + 124, win2_y + 74, 0xFF9E);
+			str_shadow("Bootloader:", win2_x + 28, win2_y + 94, 0xFFFF);
+			str_shadow(bootloader, win2_x + 100, win2_y + 94, 0xFF9E);
+			str_shadow("APM support:", win2_x + 28, win2_y + 114, 0xFFFF);
 			if (apm_supp == 1) {
-				print_string("OK", win2_x + 88, win2_y + 68, 0x0320);
+				str_shadow("OK", win2_x + 106, win2_y + 114, 0x07E0);
 			}
 			else {
-				print_string("No", win2_x + 88, win2_y + 68, 0x9000);
+				str_shadow("No", win2_x + 106, win2_y + 114, 0xF800);
 			}
-			print_string("Disk:", win2_x + 10, win2_y + 83, 0x0000);
+			str_shadow("Disk:", win2_x + 28, win2_y + 134, 0xFFFF);
 			if (fs_msg[0] != '\0' && disk_exists == 1) {
-				print_string(fs_msg, win2_x + 46, win2_y + 83, 0x0320);
+				str_shadow(fs_msg, win2_x + 64, win2_y + 134, 0x07E0);
 			}
 			else {
-				print_string("Disk for read and write not found!", win2_x + 46, win2_y + 83, 0x9000);
+				str_shadow("Disk for read and write not found!", win2_x + 64, win2_y + 134, 0xF800);
 			}
-			print_string("OS: maxOS 4.3 build 171248", win2_x + 10, win2_y + 98, 0x0000);
+			str_shadow("OS: maxOS 4.3 build 171248", win2_x + 28, win2_y + 154, 0xFFFF);
 			int up_m = uptime_sec / 60;
 			int up_s = uptime_sec % 60;
 			char up_m_str[10];
 			char up_s_str[10];
 			int_str(up_m, up_m_str);
 			int_str(up_s, up_s_str);
-			print_string("Current session time:", win2_x + 10, win2_y + 113, 0x0000);
-			print_string(up_m_str, win2_x + 142, win2_y + 113, 0x0000);
-			print_string("min,", win2_x + 166, win2_y + 113, 0x0000);
-			print_string(up_s_str, win2_x + 196, win2_y + 113, 0x0000);
-			print_string("sec", win2_x + 220, win2_y + 113, 0x0000);
-			pci_scan(win2_x + 10, win2_y + 128);
+			str_shadow("Current session time:", win2_x + 28, win2_y + 174, 0xFFFF);
+			str_shadow(up_m_str, win2_x + 160, win2_y + 174, 0x07FF);
+			str_shadow("min,", win2_x + 184, win2_y + 174, 0xFFFF);
+			str_shadow(up_s_str, win2_x + 214, win2_y + 174, 0x07FF);
+			str_shadow("sec", win2_x + 238, win2_y + 174, 0xFFFF);
+			str_shadow("PCI devices", win2_x + 28, win2_y + 224, 0xFFFF);
+			pci_scan(win2_x + 28, win2_y + 250);
+			str_shadow("maxOS 4.3 | Press [ESC] to close hardware information.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (notepad_opened == 1) {
 			for (int y = win2_y; y < end_y; y++) {
