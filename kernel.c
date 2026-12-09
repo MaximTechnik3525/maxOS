@@ -2614,7 +2614,7 @@ void render_win() {
             str_shadow("3D Engine: [W/S]-Zoom camera.", win2_x + 28, win2_y + 364, 0xFFFF);
             str_shadow("Synthesizer: [1-0]-Play notes (hold to sustain), [A, S, D, F, G, H]-Sound FX.", win2_x + 28, win2_y + 386, 0xFFFF);
             str_shadow("Calculator: [0-9]-Digits, [+, -, *, /]-Operators, [Enter]-Solve, [C]-Clear.", win2_x + 28, win2_y + 408, 0xFFFF);
-            str_shadow("maxOS 4.3 | Press [ESC] to close help.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("maxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (info_opened == 1) {
 			glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
@@ -2656,7 +2656,7 @@ void render_win() {
 			str_shadow("sec", win2_x + 238, win2_y + 174, 0xFFFF);
 			str_shadow("PCI devices", win2_x + 28, win2_y + 224, 0xFFFF);
 			pci_scan(win2_x + 28, win2_y + 250);
-			str_shadow("maxOS 4.3 | Press [ESC] to close hardware information.", win2_x + 10, win2_y + 482, 0xFFFF);
+			str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (notepad_opened == 1) {
 			for (int y = win2_y; y < end_y; y++) {
@@ -2713,104 +2713,93 @@ void render_win() {
 			print_string("/509b", 1065, 182, 0xFFFF);
 		}
 		else if (explorer_opened == 1) {
-			print_string("Explorer: Shift+[F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Explorer: Shift+[F]-Format, [1-0]-Open, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [Esc]-Close", win2_x + 7, win2_y + 5, 0xFFFF);
-			print_string("File:", win2_x + 20, win2_y + 29, 0x0000);
-			print_string("ID / Sector:", win2_x + 280, win2_y + 29, 0x0000);
-			print_string("Size:", win2_x + 566, win2_y + 29, 0x0000);
-			print_string("Type:", win2_x + 701, win2_y + 29, 0x0000);
-			print_string("File:", win2_x + 19, win2_y + 28, 0xFFFF);
-			print_string("ID / Sector:", win2_x + 279, win2_y + 28, 0xFFFF);
-			print_string("Size:", win2_x + 565, win2_y + 28, 0xFFFF);
-			print_string("Type:", win2_x + 700, win2_y + 28, 0xFFFF);
+            glass_card(win2_x + 1, win2_y + 448, end_x - 1, end_y - 1);
+            str_shadow("Information", win2_x + 10, win2_y + 454, 0xFFFF);
+            str_shadow("[1-0]-Open, Shift+[F]-Format, Shift+[1-0]-Delete, Ctrl+[1-0]-Copy, [ESC]-Close.", win2_x + 10, win2_y + 483, 0xFFFF);
+			str_shadow("Explorer", win2_x + 7, win2_y + 5, 0xFFFF);
+			str_shadow("File:", win2_x + 19, win2_y + 28, 0xFFFF);
+			str_shadow("ID / Sector:", win2_x + 279, win2_y + 28, 0xFFFF);
+			str_shadow("Size:", win2_x + 565, win2_y + 28, 0xFFFF);
+			str_shadow("Type:", win2_x + 700, win2_y + 28, 0xFFFF);
 		}
 		else if (power_opened == 1) {
-			print_string("Power control", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Power control", win2_x + 7, win2_y + 5, 0xFFFF);
-			print_string("Press 1 to off pc.", win2_x + 10, win2_y + 23, 0x0000);
-			print_string("Press 2 to reboot pc.", win2_x + 10, win2_y + 38, 0x0000);
-			print_string("This will delete all unsaved data!", win2_x + 10, win2_y + 53, 0x9000);
-			print_string("Press Esc to close this window.", win2_x + 10, win2_y + 68, 0x0000);
+            glass_card(win2_x + 16, win2_y + 24, win2_x + win2_w - 16, win2_y + 114);
+			glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+            str_shadow("Controls", win2_x + 28, win2_y + 30, 0xFFFF);
+			str_shadow("Power control", win2_x + 7, win2_y + 5, 0xFFFF);
+			str_shadow("Press 1 to off pc.", win2_x + 28, win2_y + 54, 0xFFFF);
+			str_shadow("Press 2 to reboot pc.", win2_x + 28, win2_y + 74, 0xFFFF);
+			str_shadow("This will delete all unsaved data!", win2_x + 28, win2_y + 94, 0x9000);
+            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (panel_opened == 1) {
 			char theme_id[10];
 			int_str(theme, theme_id);
 			char cursor_speed_str[10];
 			int_str(cursor_speed_counter, cursor_speed_str);
-			print_string("Control panel", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Control panel", win2_x + 7, win2_y + 5, 0xFFFF);
-			print_string("Color scheme (shift + -/+):", win2_x + 10, win2_y + 23, 0x0000);
-			print_string(theme_id, win2_x + 179, win2_y + 23, 0x0000);
-			print_string("Cursor speed (shift  +  1/2):", win2_x + 10, win2_y + 38, 0x0000);
-			print_string(cursor_speed_str, win2_x + 191, win2_y + 38, 0x0000);
-			print_string("Screensaver (shift + 3/4):", win2_x + 10, win2_y + 53, 0x0000);
-			print_string("System sound (shift + 7/8):", win2_x + 10, win2_y + 83, 0x0000);
-			if (sound == 1) {
-				print_string("On", win2_x + 179, win2_y + 83, 0x0320);
-			}
-			else {
-				print_string("Off", win2_x + 179, win2_y + 83, 0x9000);
-			}
-			if (scr == 1) { print_string("On", win2_x + 173, win2_y + 53, 0x0320); }
-			if (scr == 0) { print_string("Off", win2_x + 173, win2_y + 53, 0x9000); }
-			print_string("Cursor trail (shift + 5/6):", win2_x + 10, win2_y + 68, 0x0000);
-			if (tail == 1) { print_string("On", win2_x + 179, win2_y + 68, 0x0320); }
-			if (tail == 0) { print_string("Off", win2_x + 179, win2_y + 68, 0x9000); }
-			print_string("Show snow on desktop (shift + S/D):", win2_x + 10, win2_y + 98, 0x0000);
-			if (show_snow == 0) {
-				print_string("Off", win2_x + 227, win2_y + 98, 0x9000);
-			}
-			else if (show_snow == 1) {
-				print_string("On", win2_x + 227, win2_y + 98, 0x0320);
-			}
-			print_string("System update delay (shift + G/H):", win2_x + 10, win2_y + 113, 0x0000);
 			char sd_str[16];
 			int_str(system_delay, sd_str);
-			print_string(sd_str, win2_x + 221, win2_y + 113, 0x0000);
-			print_string("Animated stars (shift + W/E):", win2_x + 10, win2_y + 128, 0x0000);
-			if (starfield == 1) {
-				print_string("On", win2_x + 190, win2_y + 128, 0x0320);
-			}
-			else if (starfield == 0) {
-				print_string("Off", win2_x + 190, win2_y + 128, 0x9000);
-			}
-            print_string("Night light (shift + N/B):", win2_x + 10, win2_y + 143, 0x0000);
-            if (night_light == 1) {
-                print_string("On", win2_x + 172, win2_y + 143, 0x0320);
-            }
-            else if (night_light == 0) {
-                print_string("Off", win2_x + 172, win2_y + 143, 0x9000);
-            }
-            print_string("Animated matrix (shift + K/L):", win2_x + 10, win2_y + 158, 0x0000);
-            if (matrix_rain == 1) {
-                print_string("On", win2_x + 196, win2_y + 158, 0x0320);
-            }
-            else if (matrix_rain == 0) {
-                print_string("Off", win2_x + 196, win2_y + 158, 0x9000);
-            }
-			print_string("Press shift + M to open ELF demo app.", win2_x + 10, win2_y + 173, 0x0000);
+			glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+			glass_card(win2_x + 16, win2_y + 24, win2_x + win2_w - 16, win2_y + 206);
+			glass_card(win2_x + 16, win2_y + 218, win2_x + win2_w - 16, win2_y + 462);
+			str_shadow("Control panel", win2_x + 7, win2_y + 5, 0xFFFF);
+			str_shadow("Appearance & desktop effects", win2_x + 28, win2_y + 30, 0xFFFF);
+			str_shadow("Color scheme (Shift + [-/+]):", win2_x + 28, win2_y + 54, 0xFFFF);
+			str_shadow(theme_id, win2_x + 208, win2_y + 54, 0x07FF);
+			str_shadow("/ 22", win2_x + 226, win2_y + 54, 0xFF9E);
+			str_shadow("Night light (Shift + [N/B]):", win2_x + 28, win2_y + 76, 0xFFFF);
+			if (night_light == 1) { str_shadow("On", win2_x + 202, win2_y + 76, 0x07E0); }
+			else { str_shadow("Off", win2_x + 202, win2_y + 76, 0xF800); }
+			str_shadow("Animated stars (Shift + [W/E]):", win2_x + 28, win2_y + 98, 0xFFFF);
+			if (starfield == 1) { str_shadow("On", win2_x + 220, win2_y + 98, 0x07E0); }
+			else { str_shadow("Off", win2_x + 220, win2_y + 98, 0xF800); }
+			str_shadow("Animated matrix (Shift + [K/L]):", win2_x + 28, win2_y + 120, 0xFFFF);
+			if (matrix_rain == 1) { str_shadow("On", win2_x + 226, win2_y + 120, 0x07E0); }
+			else { str_shadow("Off", win2_x + 226, win2_y + 120, 0xF800); }
+			str_shadow("Show snow on desktop (Shift + [S/D]):", win2_x + 28, win2_y + 142, 0xFFFF);
+			if (show_snow == 1) { str_shadow("On", win2_x + 256, win2_y + 142, 0x07E0); }
+			else { str_shadow("Off", win2_x + 256, win2_y + 142, 0xF800); }
+			str_shadow("System, input & audio", win2_x + 28, win2_y + 224, 0xFFFF);
+			str_shadow("Cursor speed (Shift + [1/2]):", win2_x + 28, win2_y + 248, 0xFFFF);
+			str_shadow(cursor_speed_str, win2_x + 208, win2_y + 248, 0x07FF);
+			str_shadow("/ 4", win2_x + 220, win2_y + 248, 0xFF9E);
+			str_shadow("Cursor trail (Shift + [5/6]):", win2_x + 28, win2_y + 270, 0xFFFF);
+			if (tail == 1) { str_shadow("On", win2_x + 208, win2_y + 270, 0x07E0); }
+			else { str_shadow("Off", win2_x + 208, win2_y + 270, 0xF800); }
+			str_shadow("Screensaver (Shift + [3/4]):", win2_x + 28, win2_y + 292, 0xFFFF);
+			if (scr == 1) { str_shadow("On", win2_x + 202, win2_y + 292, 0x07E0); }
+			else { str_shadow("Off", win2_x + 202, win2_y + 292, 0xF800); }
+			str_shadow("System sound (Shift + [7/8]):", win2_x + 28, win2_y + 314, 0xFFFF);
+			if (sound == 1) { str_shadow("On", win2_x + 208, win2_y + 314, 0x07E0); }
+			else { str_shadow("Off", win2_x + 208, win2_y + 314, 0xF800); }
+			str_shadow("System update delay (Shift + [G/H]):", win2_x + 28, win2_y + 336, 0xFFFF);
+			str_shadow(sd_str, win2_x + 250, win2_y + 336, 0x07FF);
+			str_shadow("ms", win2_x + 268, win2_y + 336, 0xFF9E);
+			str_shadow("ELF Executable Demo: Press Shift + [M] to launch demo.elf", win2_x + 28, win2_y + 368, 0xFF9E);
+			str_shadow("maxOS 4.3 | All theme changes are saved automatically | [ESC] - Close", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
-		else if (open1 == 1) {
-			print_string("Text file", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Text file", win2_x + 7, win2_y + 5, 0xFFFF);
+		else if (open1 == 1) { // text document open
+            glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+			str_shadow("Text file", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string(file_output, win2_x + 10, win2_y + 23, text_col);
-			print_string("Press Esc to close this window.", win2_x + 10, win2_y + 487, 0x0000);
+            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
-		else if (open2 == 1) {
-			print_string("Text file preview", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Text file preview", win2_x + 7, win2_y + 5, 0xFFFF);
+		else if (open2 == 1) { // file preview
+            glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+			str_shadow("Text file preview", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string(ftext, win2_x + 10, win2_y + 23, text_col);
-			print_string("Press Esc to close this window.", win2_x + 10, win2_y + 487, 0x0000);
+            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
-		else if (open3 == 1) {
-			print_string("No file", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("No file", win2_x + 7, win2_y + 5, 0xFFFF);
+		else if (open3 == 1) { // empty file
+            glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+			str_shadow("No file", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string("File not found or empty!", win2_x + 10, win2_y + 23, 0x0000);
-			print_string("Press Esc to close this window.", win2_x + 10, win2_y + 487, 0x0000);
+            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (app_opened == 1) {
-			print_string("Application", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Application", win2_x + 7, win2_y + 5, 0xFFFF);
+            glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+			str_shadow("Application", win2_x + 7, win2_y + 5, 0xFFFF);
+            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (synth_opened == 1) {
 			print_string("Synthesizer", win2_x + 8, win2_y + 6, 0x0000);
@@ -3103,6 +3092,7 @@ void filew() {
                         write(ftext, sectors);
                         w_mode = 0;
                         notepad_opened = 0;
+                        drag = 0;
                         draw_window();
                         sectors++;
                         createdFiles++;
@@ -4959,16 +4949,23 @@ unsigned int inl(unsigned short port) {
     return result;
 }
 
+void pass_visual() {
+    int end_y = win2_y + win2_h;
+	int end_x = win2_x + win2_w;
+    render_win();
+    glass_card(win2_x + 1, win2_y + 448, end_x - 1, end_y - 1);
+    str_shadow("Password setup", 167, 182, 0xFFFF);
+    str_shadow("Information", win2_x + 10, win2_y + 454, 0xFFFF);
+    str_shadow("[Enter]-Set password, [ESC]-Exit.", 170, win2_y + 475, 0xFFFF);
+    str_shadow("Please, remember your password. You can't login without it!", 170, win2_y + 492, 0x9000);
+    print_string(ftext2, 170, 200, 0x0000);
+    update_screen();
+}
+
 void pass() {
         w_mode = 1;
         drag = 1;
-        render_win();
-        print_string("Password setup", 168, 183, 0x0000);
-        print_string("Password setup", 167, 182, 0xFFFF);
-        print_string("Press Enter to set password. Press Esc to exit.", 170, 215, 0x0000);
-        print_string("Please, remember your password. You can't login without it.", 170, 230, 0x9000);
-        print_string(ftext2, 170, 200, 0x0000);
-        update_screen();
+        pass_visual();
         while (1) {
             update_screen();
             unsigned char status = inb(0x64);
@@ -4987,26 +4984,14 @@ void pass() {
                             ftext2[textid2] = ascii_char;
                             textid2++;
                             ftext2[textid2] = '\0';
-        render_win();
-        print_string("Password setup", 168, 183, 0x0000);
-        print_string("Password setup", 167, 182, 0xFFFF);
-        print_string("Press Enter to set password. Press Esc to exit.", 170, 215, 0x0000);
-        print_string("Please, remember your password. You can't login without it.", 170, 230, 0x9000);
-        print_string(ftext2, 170, 200, 0x0000);
-        update_screen();
+                            pass_visual();
                         }
                     }
                     else if (ascii_char == 'B') {
                         if (textid2 > 0) {
                             textid2--;
                             ftext2[textid2] = '\0';
-        render_win();
-        print_string("Password setup", 168, 183, 0x0000);
-        print_string("Password setup", 167, 182, 0xFFFF);
-        print_string("Press Enter to set password. Press Esc to exit.", 170, 215, 0x0000);
-        print_string("Please, remember your password. You can't login without it.", 170, 230, 0x9000);
-        print_string(ftext2, 170, 200, 0x0000);
-        update_screen();
+                            pass_visual();
                         }
                     }
                     if (shift_p == 1 && ascii_char != '00') {
@@ -5065,26 +5050,6 @@ void pass() {
                                 ftext2[textid2] = ')';
                                 textid2++;
                                 ftext2[textid2] = '\0';
-                            }
-                            if (ascii_char == 'F') {
-                                text_col = 0x0000;
-                                print_string(ftext2, 170, 200, text_col);
-                            }
-                            if (ascii_char == 'S') {
-                                text_col = 0x0112;
-                                print_string(ftext2, 170, 200, text_col);
-                            }
-                            if (ascii_char == 'T') {
-                                text_col = 0x9000;
-                                print_string(ftext2, 170, 200, text_col);
-                            }
-                            if (ascii_char == 'G') {
-                                text_col = 0x9400;
-                                print_string(ftext2, 170, 200, text_col);
-                            }
-                            if (ascii_char == 'C') {
-                                text_col = 0x0320;
-                                print_string(ftext2, 170, 200, text_col);
                             }
                             if (ascii_char == 'q') {
                                 ftext2[textid2] = 'Q';
@@ -5216,13 +5181,7 @@ void pass() {
                                 textid2++;
                                 ftext2[textid2] = '\0';
                             }
-        render_win();
-        print_string("Password setup", 168, 183, 0x0000);
-        print_string("Password setup", 167, 182, 0xFFFF);
-        print_string("Press Enter to set password. Press Esc to exit.", 170, 215, 0x0000);
-        print_string("Please, remember your password. You can't login without it.", 170, 230, 0x9000);
-        print_string(ftext2, 170, 200, 0x0000);
-        update_screen();
+                            pass_visual();
                         }
                     }
                     else if (ascii_char == '\E') {
@@ -5232,11 +5191,6 @@ void pass() {
                             drag = 0;
                             draw_window();
                             break;
-                        }
-                        else {
-                            play_sound(100); sleep(60); no_sound();
-                            sleep(60);
-                            play_sound(100); sleep(60); no_sound();
                         }
                     }
                     else if (ascii_char == 'E') {
