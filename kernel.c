@@ -3626,6 +3626,8 @@ int poll_network(int* got_arp, int* got_pong) {
     return 1;
 }
 void net_app() {
+    int end_x = win2_x + win2_w;
+    int end_y = win2_y + win2_h;
     drag = 1;
     net_opened = 1;
     if (net_found == 0) {
@@ -3634,33 +3636,44 @@ void net_app() {
     int got_arp = 0;
     int got_pong = 0;
     int ping_count = 0;
-    int line_y = win2_y + 68;
+    int line_y = win2_y + 142;
     render_win();
-    print_string("Network control. Please, do not spam with ping", win2_x + 8, win2_y + 6, 0x0000);
-    print_string("Network control. Please, do not spam with ping", win2_x + 7, win2_y + 5, 0xFFFF);
+    str_shadow("Network control", win2_x + 7, win2_y + 5, 0xFFFF);
+    glass_card(win2_x + 16, win2_y + 24, win2_x + win2_w - 16, win2_y + 188);
+    str_shadow("Network adapter", win2_x + 28, win2_y + 30, 0xFFFF);
+    glass_card(win2_x + 16, win2_y + 114, end_x - 16, win2_x + 462);
+    str_shadow("Ping console", win2_x + 28, win2_y + 120, 0xFFFF);
+    glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+    str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
     if (net_found == 0) {
-        print_string("RTL8139 Network card not found! Check your PC or emulator", win2_x + 10, win2_y + 23, 0x0000);
+        str_shadow("RTL8139 Network card not found! Check your PC or emulator!", win2_x + 28, win2_y + 54, 0xFFFF);
     }
     else {
-        print_string("NIC: Realtek RTL8139 - OK! | Local IP: 10.0.2.15 | Gateway: 10.0.2.2", win2_x + 10, win2_y + 38, 0x0000);
-        print_string("Press [P] tp ping 10.0.2.2 (Google DNS), [ESC] to close this window.", win2_x + 10, win2_y + 53, 0x0000);
+        str_shadow("NIC: Realtek RTL8139 - OK! | Local IP: 10.0.2.15 | Gateway: 10.0.2.2.", win2_x + 28, win2_y + 54, 0xFFFF);
+        str_shadow("Press [P] to ping (do not spam) 10.0.2.2 (Google DNS), [ESC] to close this window.", win2_x + 28, win2_y + 74, 0xFFFF);
         send_arp_request();
     }
     update_screen();
     while (1) {
-                if (got_arp == 1) {
-                    got_arp = 0;
-                    print_string("ARP resolved: Gateway 10.0.2.2 MAC found!", win2_x + 10, line_y, 0x0320);
-                    line_y += 16;
-                    if (line_y > win2_y + 475) {
-                        line_y = win2_y + 75;
-                    }
-                    update_screen();
-                }
+        if (got_arp == 1) {
+            got_arp = 0;
+            if (line_y > win2_y + 445) {
+                glass_card(win2_x + 16, win2_y + 114, end_x - 16, win2_x + 462);
+                str_shadow("Ping console", win2_x + 28, win2_y + 120, 0xFFFF);
+                line_y = win2_y + 142;
+            }
+            str_shadow("ARP resolved: Gateway 10.0.2.2 MAC found!", win2_x + 28, line_y, 0x07FF);
+            line_y += 16;
+            update_screen();
+        }
         poll_network(&got_arp, &got_pong);
         if (got_pong == 1) {
             got_pong = 0;
-            play_sound(900); sleep(50); no_sound();
+            if (line_y > win2_y + 440){
+                glass_card(win2_x + 16, win2_y + 114, end_x - 16, win2_x + 462);
+                str_shadow("Ping console", win2_x + 28, win2_y + 120, 0xFFFF);
+                line_y = win2_y + 142;
+            }
             char ip0[4], ip1[4], ip2[4], ip3[4], ttl_s[6], seq_s[6];
             int_str(reply_ip[0], ip0);
             int_str(reply_ip[1], ip1);
@@ -3668,18 +3681,18 @@ void net_app() {
             int_str(reply_ip[3], ip3);
             int_str(reply_ttl, ttl_s);
             int_str(reply_seq, seq_s);
-            print_string("Reply from:", win2_x + 10, line_y, 0x0320);
-            print_string(ip0, win2_x + 82, line_y, 0x0320);
-            print_string(".", win2_x + 94, line_y, 0x0320);
-            print_string(ip1, win2_x + 100, line_y, 0x0320);
-            print_string(".", win2_x + 106, line_y, 0x0320);
-            print_string(ip2, win2_x + 112, line_y, 0x0320);
-            print_string(".", win2_x + 118, line_y, 0x0320);
-            print_string(ip3, win2_x + 124, line_y, 0x0320);
-            print_string("| bytes=32 | TTL=", win2_x + 140, line_y, 0x0320);
-            print_string(ttl_s, win2_x + 243, line_y, 0x0320);
-            print_string("| seq=", win2_x + 268, line_y, 0x0320);
-            print_string(seq_s, win2_x + 306, line_y, 0x0320);
+            str_shadow("Reply from:", win2_x + 28, line_y, 0x07E0);
+            str_shadow(ip0, win2_x + 100, line_y, 0x07E0);
+            str_shadow(".", win2_x + 112, line_y, 0x07E0);
+            str_shadow(ip1, win2_x + 118, line_y, 0x07E0);
+            str_shadow(".", win2_x + 124, line_y, 0x07E0);
+            str_shadow(ip2, win2_x + 130, line_y, 0x07E0);
+            str_shadow(".", win2_x + 136, line_y, 0x07E0);
+            str_shadow(ip3, win2_x + 142, line_y, 0x07E0);
+            str_shadow("| bytes=32 | TTL=", win2_x + 158, line_y, 0x07E0);
+            str_shadow(ttl_s, win2_x + 261, line_y, 0x07E0);
+            str_shadow("| seq=", win2_x + 286, line_y, 0x07E0);
+            str_shadow(seq_s, win2_x + 324, line_y, 0x07E0);
             line_y += 16;
             if (line_y > win2_y + 475) {
                 line_y = win2_y + 75;
@@ -3708,11 +3721,13 @@ void net_app() {
                     sleep(30);
                     poll_network(&got_arp, &got_pong);
                 }
-                print_string("Pinging 10.0.2.2 with 32 bytes of data...", win2_x + 10, line_y, 0x0000);
-                line_y += 16;
-                if (line_y > win2_y + 475) {
-                    line_y = win2_y + 75;
+                if (line_y > win2_y + 440){
+                    glass_card(win2_x + 16, win2_y + 114, end_x - 16, win2_x + 462);
+                    str_shadow("Ping console", win2_x + 28, win2_y + 120, 0xFFFF);
+                    line_y = win2_y + 142;
                 }
+                str_shadow("Pinging 10.0.2.2 with 32 bytes of data...", win2_x + 28, line_y, 0xFFFF);
+                line_y += 16;
                 send_ping_gateway(ping_count);
                 sleep(50);
                 update_screen();
