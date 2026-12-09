@@ -2687,30 +2687,25 @@ void render_win() {
 						else { continue; }
 					}
 					else if (y < win2_y + 203) { gfx_memory[y * x_render + x] = 0xFF9E; }
-                    else if (y == 455) { gfx_memory[y * x_render + x] = 0xFF9E; }
-                    else if (y > win2_y + 455) {
-                        if (((x + y) & 1) == 0) {
-                            gfx_memory[y * x_render + x] = 0x18C3;
-                        }
-                        else {
-                            continue;
-                        }
-                    }
 					else if (y < end_y - 1) { gfx_memory[y * x_render + x] = 0xF77D; }
 					else { gfx_memory[y * x_render + x] = 0x0000; }
 				}
 			}
+            glass_card(win2_x + 1, win2_y + 448, end_x - 1, end_y - 1);
             for (int y = win2_y + 485; y < win2_y + 497; y++) {
                 for (int x = win2_x + 935; x < win2_x + 955; x++) {
-                    gfx_memory[y * x_render + x] = text_col;
+                    if (y == win2_y + 485 || y == win2_y + 496 || x == win2_x + 935 || x == win2_x + 954) {
+                        gfx_memory[y * x_render + x] = 0xFF9E;
+                    }
+                    else {
+                        gfx_memory[y * x_render + x] = text_col;
+                    }
                 }
             }
-            print_string("[F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Make script, [ESC]-Exit", win2_x + 11, win2_y + 466, 0x0000);
-            print_string("[F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Make script, [ESC]-Exit", win2_x + 10, win2_y + 465, 0xFFFF);
-			print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all, #app#-Make app", win2_x + 11, win2_y + 487, 0x0000);
-            print_string("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all, #app#-Make app", win2_x + 10, win2_y + 486, 0xFFFF);
-            print_string("Ink:", win2_x + 905, win2_y + 487, 0x0000);
-            print_string("Ink:", win2_x + 904, win2_y + 486, 0xFFFF);
+            str_shadow("Information", win2_x + 10, win2_y + 454, 0xFFFF);
+            str_shadow("[F1]-Save & run, [F2]-Save & exit, [F3]-Preview, [F4]-Make script, [ESC]-Exit", win2_x + 10, win2_y + 475, 0xFFFF);
+            str_shadow("Shift+[F1-F5]-Text color, Shift+[BACKSPACE]-Clear all, #app#-Make app", win2_x + 10, win2_y + 492, 0xFFFF);
+            str_shadow("Ink:", win2_x + 904, win2_y + 486, 0xFFFF);
 			int_str(textid, len_str);
 			print_string(len_str, 1047, 183, 0x0000);
 			print_string(len_str, 1046, 182, 0xFFFF);
