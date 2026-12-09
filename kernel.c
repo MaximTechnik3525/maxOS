@@ -898,7 +898,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         }
                     }
                     else if (click == 1 && drag == 1) {
-                        if (click == 1 && is_drag != 1 && pos_x >= win2_x && pos_x <= (win2_x + win2_w) && pos_y >= win2_y && pos_y <= (win2_y + 15)) {
+                        if (scan_opened == 0 && click == 1 && is_drag != 1 && pos_x >= win2_x && pos_x <= (win2_x + win2_w) && pos_y >= win2_y && pos_y <= (win2_y + 15)) {
                             is_drag = 1;
                             prev_cursor();
                             draw_window();
@@ -2860,16 +2860,6 @@ void render_win() {
 				}
 			}
 		}
-		else if (scan_opened == 1) {
-			print_string("Disk Benchmark", win2_x + 8, win2_y + 6, 0x0000);
-			print_string("Disk Benchmark", win2_x + 7, win2_y + 5, 0xFFFF);
-			if (was_scan == 1) {
-				print_string("Disk scanned already! Press Esc to close.", win2_x + 10, win2_y + 23, 0x0000);
-			}
-			else if (disk_exists == 0) {
-				print_string("Disk not found! Press ESC to close this window", win2_x + 10, win2_y + 23, 0x9000);
-			}
-		}
 	}   
 }
 
@@ -3764,26 +3754,31 @@ void cpu_win() {
 void disk_scanner() {
     drag = 1;
     scan_opened = 1;
+    int end_x = win2_x + win2_w;
+    int end_y = win2_y + win2_h;
     render_win();
-    print_string("Disk Benchmark", win2_x + 8, win2_y + 6, 0x0000);
-    print_string("Disk Benchmark", win2_x + 7, win2_y + 5, 0xFFFF);
-
+    str_shadow("Disk Benchmark", win2_x + 7, win2_y + 5, 0xFFFF);
+    glass_card(win2_x + 16, win2_y + 24, end_x - 16, win2_y + 332);
+    str_shadow("Sector map (4995 - 5154)", win2_x + 28, win2_y + 30, 0xFFFF);
+    glass_card(win2_x + 16, win2_y + 344, end_x - 16, win2_y + 462);
+    str_shadow("Benchmark results", win2_x + 28, win2_y + 350, 0xFFFF);
+    glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
+    str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
     if (disk_exists == 0) {
-        print_string("Disk not found! Press ESC to close this window", win2_x + 10, win2_y + 23, 0x9000);
+        str_shadow("Disk not found! ATA drive is disabled or missing.", win2_x + 28, win2_y + 54, 0xF800);
+        str_shadow("Status: aborted (no storage device).", win2_x + 28, win2_y + 374, 0xF800);
         update_screen();
         return;
     }
     else {
-        print_string("Scanning 160 sectors (4995 - 5154)...", win2_x + 10, win2_y + 23, 0x0000);
-        print_string("Sectors: Green - good, Yellow - slow, Red - bad", win2_x + 10, win2_y + 38, 0x0000);
-
-        int grid_x = win2_x + 20;
-        int grid_y = win2_y + 68;
+        str_shadow("Sectors: Green - good, Yellow - slow, Red - bad", win2_x + 28, win2_y + 54, 0xFF9E);
+        print_string("Scanning 160 sectors (4995 - 5154)...", win2_x + 28, win2_y + 374, 0x07FF);
+        int grid_x = win2_x + 28;
+        int grid_y = win2_y + 74;
         int cols = 20;
         int rows = 8;
         int box_w = 42;
         int box_h = 26;
-
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int bx = grid_x + c * (box_w + 4);
@@ -3791,17 +3786,16 @@ void disk_scanner() {
                 for (int y = by; y < by + box_h; y++) {
                     for (int x = bx; x < bx + box_w; x++) {
                         if (y == by || y == by + box_h - 1 || x == bx || x == bx + box_w - 1) {
-                            gfx_memory[y * x_render + x] = 0x4A49;
+                            gfx_memory[y * x_render + x] = 0xC618;
                         }
                         else {
-                            gfx_memory[y * x_render + x] = 0xAD55;
+                            gfx_memory[y * x_render + x] = 0x2945;
                         }
                     }
                 }
             }
         }
         update_screen();
-
         unsigned short sector_buf[256];
         unsigned int total_cycles = 0;
         int good_cnt = 0;
@@ -3868,18 +3862,18 @@ void disk_scanner() {
         int_str(good_cnt, good_str);
         int_str(slow_cnt, slow_str);
         int_str(bad_cnt, bad_str);
-
-        int res_y = grid_y + rows * (box_h + 4) + 18;
-        print_string("Benchmark complete! Read 80 KB (160 sectors).", win2_x + 20, res_y, 0x0320);
-        print_string("CPU Cycles spent (K):", win2_x + 20, res_y + 18, 0x0000);
-        print_string(cycles_str, win2_x + 152, res_y + 18, 0x0000);
-        print_string("Fast sectors:", win2_x + 20, res_y + 36, 0x0000);
-        print_string(good_str, win2_x + 104, res_y + 36, 0x0320);
-        print_string("Slow sectors:", win2_x + 150, res_y + 36, 0x0000);
-        print_string(slow_str, win2_x + 234, res_y + 36, 0x9400);
-        print_string("Bad sectors:", win2_x + 280, res_y + 36, 0x0000);
-        print_string(bad_str, win2_x + 358, res_y + 36, 0xF800);
-        print_string("Press Esc to close.", win2_x + 20, res_y + 60, 0x0000);
+        glass_card(win2_x + 16, win2_y + 344, end_x - 16, win2_y + 462);
+        str_shadow("Benchmark results", win2_x + 28, win2_y + 350, 0xFFFF);
+        int res_y = win2_y + 374;
+        str_shadow("Benchmark complete! Read 80 KB (160 sectors).", win2_x + 28, res_y, 0x07E0);
+        str_shadow("CPU Cycles spent (K):", win2_x + 28, res_y + 20, 0xFFFF);
+        str_shadow(cycles_str, win2_x + 160, res_y + 20, 0x07FF);
+        str_shadow("Fast sectors:", win2_x + 28, res_y + 40, 0xFFFF);
+        str_shadow(good_str, win2_x + 112, res_y + 40, 0x07E0);
+        str_shadow("Slow sectors:", win2_x + 165, res_y + 40, 0xFFFF);
+        str_shadow(slow_str, win2_x + 249, res_y + 40, 0xFFE0);
+        str_shadow("Bad sectors:", win2_x + 305, res_y + 40, 0xFFFF);
+        str_shadow(bad_str, win2_x + 383, res_y + 40, 0xF800);
         was_scan = 1;
         update_screen();
     }
