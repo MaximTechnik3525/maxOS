@@ -3960,6 +3960,45 @@ void reboot() {
     error("Reboot command is unavaivable! Code: 0x02");
     update_screen();
 }
+
+void int_hex(unsigned int num, char* str) {
+    char hex_chars[] = "0123456789ABCDEF";
+    str[0] = "0";
+    str[1] = 'x';
+    for (int i = 0; i < 8; i++) {
+        str[9 - i] = hex_chars[num & 0x0F];
+        num >>= 4;
+    }
+    str[10] = '\0';
+}
+struct idt_entry {
+    unsigned short base_lo;
+    unsigned short sel;
+    unsigned char always0;
+    unsigned char flags;
+    unsigned short base_hi;
+} __attribute__((packed));
+struct idt_ptr {
+    unsigned short limit;
+    unsigned int base;
+} __attribute__((packed));
+struct idt_entry idt[32];
+struct idt_ptr idtp;
+void isr_test() {
+    error("CPU Exception #DE (INT 0x00): Test");
+}
+void init_idt() {
+    unsigned int addr = (unsigned int)isr_test;
+    idt[0].base_lo = addr & 0xFFFF;
+    idt[0].sel = 0x08;
+    idt[0].always0 = 0;
+    idt[0].flags = 0x8E;
+    idt[0].base_hi = (addr >> 16) & 0xFFFF;
+    idtp.limit = sizeof(idt) - 1;
+    idtp.base = (unsigned int)&idt;
+    __asm__ __volatile__("lidt %0" : : "m"(idtp));
+}
+
 void error(char* err) {
     drag = 2;
     for (int y = 0; y < y_render; y++) {
