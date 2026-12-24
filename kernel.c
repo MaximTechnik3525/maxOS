@@ -1787,7 +1787,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         for (int x = 0; x < x_render; x++) {
-            unsigned short row_color3 = rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42));
+            unsigned short row_color3 = rgb565(y / 100, y / 45, y / 85);
             gfx_memory[row_offset + x] = row_color3;
         }
     }
@@ -3902,7 +3902,7 @@ void shutdown() {
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         for (int x = 0; x < x_render; x++) {
-            unsigned short row_color2 = rgb565(12 + (y / 45), 1, 1);
+            unsigned short row_color2 = rgb565(y / 100, y / 45, y / 85);
             gfx_memory[row_offset + x] = row_color2;
         }
     }
@@ -3946,7 +3946,7 @@ void reboot() {
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         for (int x = 0; x < x_render; x++) {
-            unsigned short row_color2 = rgb565(12 + (y / 45), 1, 1);
+            unsigned short row_color2 = rgb565(y / 100, y / 45, y / 85);
             gfx_memory[row_offset + x] = row_color2;
         }
     }
@@ -4889,7 +4889,7 @@ void screensaver() {
     drag = 2;
     for (int y = 0; y < y_render; y++) {
         for (int x = 0; x < x_render; x++) {
-            unsigned short row_color6 = rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42));
+            unsigned short row_color6 = rgb565(y / 100, y / 45, y / 85);
             gfx_memory[y * x_render + x] = row_color6;
         }
     }
@@ -4915,7 +4915,7 @@ void screensaver() {
         }
         for (int py = txt_y - 20; py < txt_y + 20; py++) {
             for (int px = txt_x - 70; px < txt_x + 70; px++) {
-                unsigned short row_color6 = rgb565(2 + (py / 90), 8 + (py / 24), 14 + (py / 42));
+                unsigned short row_color6 = rgb565(py / 100, py / 45, py / 85);
                 gfx_memory[py * x_render + px] = row_color6;
             }
         }
@@ -5101,7 +5101,7 @@ void login_visual() {
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
         for (int x = 0; x < x_render; x++) {
-            unsigned short row_color4 = rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42));
+            unsigned short row_color4= rgb565(y / 100, y / 45, y / 85);
             gfx_memory[row_offset + x] = row_color4;
         }
     }
