@@ -626,6 +626,7 @@ int ctrl = 0;
 void copy_file(int sec);
 void kaleidoscope();
 void str_shadow(char* str, int x, int y, unsigned short col);
+void init_idt();
 unsigned short get_bg_color(int y) {
     if (theme == 1) { return rgb565(2 + (y / 90), 8 + (y / 24), 14 + (y / 42)); }
     if (theme == 2) { return rgb565(12 + (y / 45), 2 + (y / 90), 8 + (y / 45)); }
@@ -1671,6 +1672,7 @@ void update_starfield() {
 void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     raw_min2 = read_rtc_register(0x02);
     ready_min = bcd_to_binary(raw_min2);
+    init_idt();
     currentMin = ready_min;
     struct multiboot_info* mbi = (struct  multiboot_info*) multiboot_info_address;
     real_framebuffer = (unsigned short*)(unsigned long)mbi->framebuffer_addr;
@@ -2302,9 +2304,28 @@ void execute_commands(char* str) {
             drag = 2;
             continue;
         }
-        else if (str[i] == 'e' && str[i+1] == 'r' && str[i+2] == 'r') {
-            i += 3;
-            error("Caused by user programm. Code: 0x03");
+        else if (str[i] == 'r' && str[i+1] == 's' && str[i+2] == 'o' && str[i+3] == 'e') {
+            if (str[i+4] == '#') {
+                char custom_err[64] = {0};
+                int k = 0;
+                int pos = i + 5;
+                while (str[pos] != '#' && str[pos] != '\0' && str[pos] != '\n' && k < 63) {
+                    custom_err[k++] = str[pos++];
+                }
+                custom_err[k] = '\0';
+                error(custom_err);
+            }
+            else {
+                error("Started by command in script.");
+            }
+            i += 4;
+        }
+        else if (str[i] == 'd' && str[i+1] == 'i' && str[i+2] == 'v' && str[i+3] == '0') {
+            i += 4;
+            volatile int a = 1;
+            volatile int b = 0;
+            volatile int c = a / b;
+            (void)c;
             continue;
         }
         else if (str[i] == 's' && str[i+1] == 'h' && str[i+2] == 't') {
@@ -3985,7 +4006,7 @@ struct idt_ptr {
 struct idt_entry idt[32];
 struct idt_ptr idtp;
 void isr_test() {
-    error("CPU Exception #DE (INT 0x00): Test");
+    error("CPU Exception #DE (INT 0x00): Division by zero!");
 }
 void init_idt() {
     unsigned int addr = (unsigned int)isr_test;
