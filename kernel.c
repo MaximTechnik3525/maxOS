@@ -3963,7 +3963,7 @@ void reboot() {
 
 void int_hex(unsigned int num, char* str) {
     char hex_chars[] = "0123456789ABCDEF";
-    str[0] = "0";
+    str[0] = '0';
     str[1] = 'x';
     for (int i = 0; i < 8; i++) {
         str[9 - i] = hex_chars[num & 0x0F];
@@ -4000,27 +4000,46 @@ void init_idt() {
 }
 
 void error(char* err) {
+    unsigned int r_eax, r_ebx, r_ecx, r_edx, r_edi, r_esi, r_esp, r_ebp, r_eflags, r_cr0, r_cr3;
+    __asm__ __volatile__(
+        "movl %%eax, %0\n\t"
+        "movl %%ebx, %1\n\t"
+        "movl %%ecx, %2\n\t"
+        "movl %%edx, %3\n\t"
+        "movl %%esi, %4\n\t"
+        "movl %%edi, %5\n\t"
+        "movl %%esp, %6\n\t"
+        "movl %%ebp, %7\n\t"
+        "pushfl\n\t"
+        "popl %8\n\t"
+        "movl %%cr0, %9\n\t"
+        "movl %%cr3, %10"
+        : "=m"(r_eax), "=m"(r_ebx), "=m"(r_ecx), "=m"(r_edx),
+          "=m"(r_esi), "=m"(r_edi), "=m"(r_esp), "=m"(r_ebp),
+          "=m"(r_eflags), "=r"(r_cr0), "=r"(r_cr3)
+    );
     drag = 2;
+    no_sound();
     for (int y = 0; y < y_render; y++) {
+        int row_offset = (y << 10) + (y << 8);
+        unsigned short row_color5 = rgb565(9 + (y / 50), 0, 2);
         for (int x = 0; x < x_render; x++) {
-            unsigned short row_color5 = rgb565(8 + (y / 55), 0, 2);
-            gfx_memory[y * x_render + x] = row_color5;
+            gfx_memory[row_offset + x] = row_color5;
         }
     }
-    print_string("maxOS critical error!", 561, 11, 0x0000);
-    print_string("maxOS critical error!", 560, 10, 0xFFFF);
-    print_string(err, 11, 31, 0x0000);
-    print_string(err, 10, 30, 0xFFFF);
-    print_string("Your PC will be restarted in a few seconds...", 11, 51, 0x0000);
-    print_string("Your PC will be restarted in a few seconds...", 10, 50, 0xFFFF);
-    print_string("If this keep happening, try to fix the issues or avoid repeating this actions.", 11, 71, 0x0000);
-    print_string("If this keep happening, try to fix the issues or avoid repeating this actions.", 10, 70, 0xFFFF);
-    print_string("You can check error description and code, to get more information.", 11, 91, 0x0000);
-    print_string("You can check error description and code, to get more information.", 10, 90, 0xFFFF);
+    glass_card(0, 0, x_render, 24);
+    str_shadow("maxOS Critical system error!", 525, 6, 0xFFFF);
+    glass_card(40, 42, 1240, 210);
+    str_shadow("Crash report", 56, 48, 0xFFFF);
+    str_shadow("A critical exception has occured and maxOS has been halted.", 56, 76, 0xFFFF);
+    str_shadow("Error reason:", 56, 102, 0xFFFF);
+    str_shadow(err, 144, 102, 0xFFE0);
+    str_shadow("System state: Kernel Ring 0, Flat memory, Files protected", 56, 128, 0xFFFF);
+    str_shadow("If this keeps happening, check your hardware or scripts.", 56, 154, 0xCE79);
     for (int y = 0; y < 24; y++) {
         for (int x = 0; x < 24; x++) {
-            int screen_x = 1200 + x;
-            int screen_y = 70 + y;
+            int screen_x = 1190 + x;
+            int screen_y = 85 + y;
             if (screen_x < x_render && screen_y < y_render && screen_x >= 0 && screen_y >= 0) {
                 unsigned char pixel_type2 = sad_smile_icon[y][x];
                 if (pixel_type2 == 1) { gfx_memory[screen_y * x_render + screen_x] = 0xF800; }
@@ -4029,9 +4048,42 @@ void error(char* err) {
             }
         }
     }
+    glass_card(40, 232, 1240, 470);
+    str_shadow("CPU x86 registers dump", 56, 238, 0xFFFF);
+    char s_eax[12], s_ebx[12], s_ecx[12], s_edx[12];
+    char s_esi[12], s_edi[12], s_esp[12], s_ebp[12];
+    char s_efl[12], s_cr0[12], s_cr3[12];
+    int_hex(r_eax, s_eax); int_hex(r_ebx, s_ebx);
+    int_hex(r_ecx, s_ecx); int_hex(r_edx, s_edx);
+    int_hex(r_esi, s_esi); int_hex(r_edi, s_edi);
+    int_hex(r_esp, s_esp); int_hex(r_ebp, s_ebp);
+    int_hex(r_eflags, s_efl); int_hex(r_cr0, s_cr0); int_hex(r_cr3, s_cr3);
+    str_shadow("EAX:", 56, 272, 0xFF9E);  str_shadow(s_eax, 92, 272, 0x07FF);
+    str_shadow("EBX:", 56, 298, 0xFF9E);  str_shadow(s_ebx, 92, 298, 0x07FF);
+    str_shadow("ECX:", 56, 324, 0xFF9E);  str_shadow(s_ecx, 92, 324, 0x07FF);
+    str_shadow("EDX:", 56, 350, 0xFF9E);  str_shadow(s_edx, 92, 350, 0x07FF);
+    str_shadow("ESI:", 260, 272, 0xFF9E); str_shadow(s_esi, 296, 272, 0x07FF);
+    str_shadow("EDI:", 260, 298, 0xFF9E); str_shadow(s_edi, 296, 298, 0x07FF);
+    str_shadow("ESP:", 260, 324, 0xFF9E); str_shadow(s_esp, 296, 324, 0x07E0);
+    str_shadow("EBP:", 260, 350, 0xFF9E); str_shadow(s_ebp, 296, 350, 0x07E0);
+    str_shadow("EFLAGS:", 470, 272, 0xFF9E); str_shadow(s_efl, 524, 272, 0xFFE0);
+    str_shadow("CR0:", 470, 298, 0xFF9E); str_shadow(s_cr0, 524, 298, 0xFFE0);
+    str_shadow("CR3:", 470, 324, 0xFF9E); str_shadow(s_cr3, 524, 324, 0xFFE0);
+    glass_card(0, 695, x_render, y_render);
+    str_shadow("Technical info: STOP 0x000001E (DEFAULT MAXOS STOP)", 56, 415, 0xCE79);
+    str_shadow("Press [R] to reboot now, or wait 15 seconds for automatic restart...", 16, 703, 0xFFFF);
     update_screen();
-    //play_sound(100); sleep(400); no_sound(); sleep(100); play_sound(150); sleep(350); no_sound(100); sleep(100); play_sound(100); sleep(400); no_sound();
-    sleep(4000); reboot();
+    play_sound(100);
+    for (int t = 0; t < 1500; t++) {
+        if (inb(0x64) & 0x01) {
+            unsigned char sc = inb(0x60);
+            if (sc == 0x13) {
+                break;
+            }
+        }
+        sleep(10);
+    }
+    reboot();
 }
 int str_in(char* main_string, char* substring) {
     int i = 0;
