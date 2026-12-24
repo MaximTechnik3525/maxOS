@@ -1,4 +1,7 @@
-# maxOS (ISO Release)
+# maxOS v4.3 (ISO Release)
+
+> ⚠️ **DISCLAIMER / USE AT YOUR OWN RISK:**  
+> **maxOS** is an experimental hobby operating system running in **Kernel Ring 0** with direct, unrestricted access to hardware ports, CPU interrupts, and ATA disk sectors. The author is **not responsible** for any data loss, hardware issues, or other consequences resulting from running or modifying this software. Always test in an emulator (such as QEMU) first and never run on a drive containing important data!
 
 ---
 
@@ -13,22 +16,24 @@ If you want to quickly test **maxOS** without flashing a USB drive, you can run 
 ## 💻 How to Run on Real Hardware
 
 To test **maxOS** on a real PC, make sure your hardware meets the following requirements:
-* **BIOS:** UEFI must be set to Legacy/CSM mode (pure UEFI is not supported yet).
-* **Peripherals:** A physical **PS/2 mouse** is highly recommended.
-* **Audio:** A built-in **PC Speaker** is required for system alerts and startup/shutdown melodies.
+* **BIOS:** UEFI must be set to **Legacy / CSM** mode (pure UEFI is not supported yet).
+* **Graphics:** VBE-compatible GPU supporting **1280×720 (16-bit color)**.
+* **Storage (Optional):** An **IDE / ATA** compatible drive (or SATA controller in IDE compatibility mode) is required for `maxFS3` file storage and settings persistence.
+* **Peripherals:** A physical **PS/2 mouse** (or USB mouse with BIOS PS/2 emulation) is highly recommended.
+* **Audio & Network (Optional):** A built-in **PC Speaker** for system alerts/synthesizer, and a **Realtek RTL8139** network card for ICMP ping diagnostics.
 
 ### Installation Steps:
-1. Download the `maxos.iso` image from the latest release or commit (commits are not realeses, may be issues, bugs and problems).
+1. Download the `maxos.iso` image from the latest release or commit *(note: raw commits are work-in-progress builds and may contain bugs or unfinished features)*.
 2. Flash the ISO image onto a USB drive using **Rufus**, **Ventoy**, or `dd` in Linux.
-3. Boot your PC from the USB drive.
+3. Boot your PC from the USB drive and select your disk scan option in the **maxOS Boot Menu**.
 
 ---
 
 ## 🛠️ Writing Applications for maxOS
 
-You can write and execute your own scripts directly inside the operating system using the built-in **Notepad** (press **F1** to save and run, or **F3** for instant RAM preview). 
+You can write and execute your own scripts directly inside the operating system using the built-in **Notepad** (press **F4** to quickly insert `#app#`, **F1** to save and run, or **F3** for an instant RAM preview without saving). 
 
-*For the full list of scripting commands and syntax, please check the separate documentation file in this repository.*
+*For the full list of scripting commands and syntax, please check the separate scripting documentation file in this repository.*
 
 ---
 
@@ -36,7 +41,7 @@ You can write and execute your own scripts directly inside the operating system 
 
 If you want to modify project files and create your own custom build of **maxOS**:
 1. Edit the C or Assembly source files (`kernel.c`, `ata.c`, `pci.c`, `entry.asm`).
-2. Execute the compiler script: Use `./build.sh` on Linux or `build.bat` on Windows to generate a bootable `maxos.iso`.
+2. Execute the compiler script: Use `./build.sh` on Linux or `build.bat` on Windows to compile the kernel, ELF apps (`demo.elf`, `doom.elf`), and generate a bootable `maxos.iso`.
 
 ---
 

@@ -4,14 +4,14 @@
 
 HOW TO CREATE AND RUN A SCRIPT:
 1. Open Notepad from the Start Menu.
-2. Write #app# anywhere in your text so the system recognizes it as an executable script.
+2. Write #app# anywhere in your text (or press F4 to insert #app# automatically) so the system recognizes it as an executable script.
 3. Add your commands below or next to #app#.
-4. Press F1 to save the script to disk and run it immediately, OR press F3 to run a live RAM preview without saving.
+4. Press F1 to save the script to disk and run it immediately, OR press F2 to save and exit, OR press F3 to run a live RAM preview without saving.
 
 IMPORTANT NOTES:
 * Maximum script size is 509 characters.
 * The "#" symbol is a strict separator for command arguments (for example: setx#512).
-* Warning: maxOS 4.3 gives scripts direct access to system memory and hardware ports. Incorrect coordinates or infinite loops can crash the system. Use at your own risk!
+* Warning: maxOS 4.3 gives scripts direct access to system memory, CPU interrupts, and hardware ports. Incorrect coordinates or infinite loops can crash the system. Use at your own risk!
 
 ------------------------------------------------------------------------
 1. LOOPS
@@ -69,15 +69,17 @@ Direct hardware control of the motherboard PC Speaker.
 * scoin                   - Plays the classic two-tone coin pickup sound effect.
 
 ------------------------------------------------------------------------
-6. INPUT & SYSTEM CONTROL
+6. INPUT, EXCEPTIONS & SYSTEM CONTROL
 ------------------------------------------------------------------------
-Keyboard input, timing, storage, and power commands.
+Keyboard input, timing, storage, crash diagnostics, and power commands.
 * waitk                   - Updates the screen and pauses execution until any keyboard key is pressed.
 * sleep#MS                - Pauses script execution for MS (milliseconds).
 * fmat                    - Formats all user storage sectors (5000-5010) to empty maxFS3 state.
-* err                     - Triggers a critical system error screen (Code: 0x03) and reboots the PC.
-* rbt                     - Reboots the computer (if supported by hardware/emulator).
-* sht                     - Powers off the computer (if supported by ACPI/APM ports).
+* rsoe                    - Triggers the Red Screen of Error (RSOD) with CPU x86 registers dump and default message.
+* rsoe#TEXT               - Triggers the Red Screen of Error (RSOD) with a custom TEXT error reason (up to 63 chars).
+* div0                    - Triggers a real CPU Division by Zero exception (#DE, INT 0x00) caught by the kernel IDT.
+* rbt                     - Reboots the computer (via 8042 KBC port 0x64 or Triple Fault).
+* sht                     - Powers off the computer (via ACPI/APM ports).
 
 ------------------------------------------------------------------------
 EXAMPLE SCRIPT (Copy into Notepad and press F3):

@@ -2561,7 +2561,7 @@ void render_win() {
 			else {
 				str_shadow("Disk for read and write not found!", win2_x + 64, win2_y + 134, 0xF800);
 			}
-			str_shadow("OS: maxOS 4.3 build 181439", win2_x + 28, win2_y + 154, 0xFFFF);
+			str_shadow("OS: maxOS 4.3 build 192050", win2_x + 28, win2_y + 154, 0xFFFF);
 			int up_m = uptime_sec / 60;
 			int up_s = uptime_sec % 60;
 			char up_m_str[10];
@@ -3896,6 +3896,7 @@ void sleep(unsigned int ms) {
 }
 void outw(unsigned short port, unsigned short val) { __asm__ volatile("outw %0, %1" : : "a"(val), "Nd"(port)); }
 void shutdown() {
+    no_sound();
     drag = 2;
     if (so_screen == 1) {
     for (int y = 0; y < y_render; y++) {
@@ -3935,10 +3936,11 @@ void shutdown() {
     outw(0x604, 0x2000);
     outw(0x4004, 0x3400);
     outw(0x0B004, 0x2000);
-    error("Power off ports are unavaivable! Code: 0x01");
+    error("Power off failed: ACPI/APM power-off ports are unavailable!");
     update_screen();
 }
 void reboot() {
+    no_sound();
     drag = 2;
     if (so_screen == 1) {
     for (int y = 0; y < y_render; y++) {
@@ -3978,7 +3980,7 @@ void reboot() {
     volatile unsigned long long idt_pointer = 0;
     __asm__ __volatile__("lidt %0" : : "m" (idt_pointer));
     __asm__ __volatile__("int $0");
-    error("Reboot command is unavaivable! Code: 0x02");
+    error("CPU reset failed: port 0x64 and triple fault are unavailable!");
     update_screen();
 }
 
