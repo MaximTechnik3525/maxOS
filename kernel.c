@@ -623,6 +623,7 @@ void draw_calc(char* expr, char* res);
 void calc();
 void delete_file(int sec);
 int ctrl = 0;
+int error_vis = 0;
 void copy_file(int sec);
 void kaleidoscope();
 void str_shadow(char* str, int x, int y, unsigned short col);
@@ -670,6 +671,9 @@ unsigned short get_bg_color(int y) {
         else {
             return rgb565(0, 4 + ((y - 420) / 22), 1 + ((y - 420) / 140));
         }
+    }
+    if (error == 1) {
+        return rgb565(y / 100, y / 45, y / 85);
     }
     return 0x10A2;
 }
@@ -4132,6 +4136,8 @@ void error(char* err) {
           "=m"(r_eflags), "=r"(r_cr0), "=r"(r_cr3)
     );
     drag = 2;
+    theme = 0;
+    error_vis = 1;
     no_sound();
     for (int y = 0; y < y_render; y++) {
         int row_offset = (y << 10) + (y << 8);
