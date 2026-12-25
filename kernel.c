@@ -672,7 +672,7 @@ unsigned short get_bg_color(int y) {
             return rgb565(0, 4 + ((y - 420) / 22), 1 + ((y - 420) / 140));
         }
     }
-    if (error == 1) {
+    if (error_vis == 1) {
         return rgb565(y / 100, y / 45, y / 85);
     }
     return 0x10A2;
@@ -1604,6 +1604,35 @@ void update_matrix() {
     }
 }
 
+int serial_ready = 0;
+void init_serial() {
+    outb(0x3F8 + 1, 0x00);
+    outb(0x3F8 + 3, 0x80);
+    outb(0x3F8 + 0, 0x03);
+    outb(0x3F8 + 1, 0x00);
+    outb(0x3F8 + 3, 0x03);
+    outb(0x3F8 + 2, 0xC7);
+    outb(0x3F8 + 4, 0x0B);
+    serial_ready = 1;
+}
+void serial_putchar(char c) {
+    if (serial_ready == 0) { return; }
+    int timeout = 10000;
+    while ((inb(0x3F8 + 5) & 0x20) == 0 && timeout--);
+    outb(0x3F8, c);
+}
+void serial_print(char* str) {
+    if (serial_ready == 0) { return; }
+    int i = 0;
+    while (str[i] != '\0') {
+        if (str[i] == '\n') {
+            serial_putchar('\r');
+        }
+        serial_putchar(str[i]);
+        i++;
+    }
+}
+
 void copy_file(int sec) {
     if (disk_exists == 0 || sec < 5000 || sec >= sectors || createdFiles >= 10) {
         return;
@@ -1789,6 +1818,9 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     struct multiboot_info* mbi = (struct  multiboot_info*) multiboot_info_address;
     real_framebuffer = (unsigned short*)(unsigned long)mbi->framebuffer_addr;
     init_mmu();
+    init_serial();
+    serial_print("\nLoading maxOS kernel...\n");
+    serial_print("\nIDT and MMU initialized.\n");
     _gfx_memory_backend = back_buffer;
     if (mbi->framebuffer_pitch > 0) { REAL_PITCH = mbi->framebuffer_pitch; }
     if (mbi->framebuffer_bpp > 0) { REAL_BPP = mbi->framebuffer_bpp; }
@@ -2097,6 +2129,7 @@ int user_x = 0;
 int user_y = 0;
 int was_screen = 0;
 int load_elf(char* file_buffer) {
+    serial_print("\nLoading ELF...\n");
     Elf32_Ehdr* ehdr = (Elf32_Ehdr*)file_buffer;
     if (ehdr->e_ident[0] != 0x7F || ehdr->e_ident[1] != 'E' ||
         ehdr->e_ident[2] != 'L' || ehdr->e_ident[3] != 'F') {
@@ -2532,6 +2565,22 @@ void execute_commands(char* str) {
             (void)val;
             continue;
         }
+        else if (str[i] == 'u' && str[i+1] == 'a' && str[i+2] == 'r' && str[i+3] == 't' && str[i+4] == '#') {
+            char* arg_ptr = &str[i + 5];
+            while (*arg_ptr != '#' && *arg_ptr != '\0') {
+                if (*arg_ptr == '\n') {
+                    serial_putchar('\r');
+                }
+                serial_putchar(*arg_ptr);
+                arg_ptr++;
+            }
+            serial_print("\n");
+            if (*arg_ptr == '#') {
+                arg_ptr++;
+            }
+            i = (int)(arg_ptr - str);
+            continue;
+        }
         else if (str[i] == '\n' || str[i] == '\r') {
             i++;
         }
@@ -2693,7 +2742,7 @@ void render_win() {
 			else {
 				str_shadow("Disk for read and write not found!", win2_x + 64, win2_y + 134, 0xF800);
 			}
-			str_shadow("OS: maxOS 4.3 build 192050", win2_x + 28, win2_y + 154, 0xFFFF);
+			str_shadow("OS: maxOS 4.3 build 202139", win2_x + 28, win2_y + 154, 0xFFFF);
 			int up_m = uptime_sec / 60;
 			int up_s = uptime_sec % 60;
 			char up_m_str[10];
@@ -4028,6 +4077,7 @@ void sleep(unsigned int ms) {
 }
 void outw(unsigned short port, unsigned short val) { __asm__ volatile("outw %0, %1" : : "a"(val), "Nd"(port)); }
 void shutdown() {
+    serial_print("\nShutting down...\n");
     no_sound();
     drag = 2;
     if (so_screen == 1) {
@@ -4072,6 +4122,7 @@ void shutdown() {
     update_screen();
 }
 void reboot() {
+    serial_print("\nRebooting...\n");
     no_sound();
     drag = 2;
     if (so_screen == 1) {
@@ -4189,6 +4240,17 @@ void error(char* err) {
     str_shadow("CR0:", 470, 298, 0xFF9E); str_shadow(s_cr0, 524, 298, 0xFFE0);
     str_shadow("CR3:", 470, 324, 0xFF9E); str_shadow(s_cr3, 524, 324, 0xFFE0);
     glass_card(0, 695, x_render, y_render);
+    serial_print("\nCritical error!\nReason: ");
+    serial_print(err);
+    serial_print("\nEAX="); serial_print(s_eax);
+    serial_print(" EBX="); serial_print(s_ebx);
+    serial_print(" ECX="); serial_print(s_ecx);
+    serial_print(" EDX="); serial_print(s_edx);
+    serial_print("\nESP="); serial_print(s_esp);
+    serial_print(" EBP="); serial_print(s_ebp);
+    serial_print(" CR0="); serial_print(s_cr0);
+    serial_print(" CR3="); serial_print(s_cr3);
+    serial_print("\n");
     str_shadow("Technical info: STOP 0x000001E (DEFAULT MAXOS STOP)", 56, 415, 0xCE79);
     str_shadow("Press [R] to reboot now, or wait 15 seconds for automatic restart...", 16, 703, 0xFFFF);
     update_screen();
@@ -4290,6 +4352,7 @@ void init_mouse() {
     outb(0x60, 100);
     wait_mouse(1);
     inb(0x60);
+    serial_print("\nMouse initialization complete!\n");
 }
 
 void get_cpu(char* buffer) {

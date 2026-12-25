@@ -71,12 +71,13 @@ Direct hardware control of the motherboard PC Speaker.
 ------------------------------------------------------------------------
 6. INPUT, EXCEPTIONS & SYSTEM CONTROL
 ------------------------------------------------------------------------
-Keyboard input, timing, storage, crash diagnostics, and power commands.
+Keyboard input, timing, storage, serial output, crash diagnostics, and power commands.
 * waitk                   - Updates the screen and pauses execution until any keyboard key is pressed.
 * sleep#MS                - Pauses script execution for MS (milliseconds).
 * fmat                    - Formats all user storage sectors (5000-5010) to empty maxFS3 state.
+* uart#TEXT               - Sends TEXT directly to the COM1 (0x3F8) serial port / host console with a newline.
 * rsoe                    - Triggers the Red Screen of Error (RSOD) with CPU x86 registers dump and default message.
-* rsoe#TEXT              - Triggers the Red Screen of Error (RSOD) with a custom TEXT error reason (up to 63 chars).
+* rsoe#TEXT               - Triggers the Red Screen of Error (RSOD) with a custom TEXT error reason (up to 63 chars).
 * div0                    - Triggers a real CPU Division by Zero exception (#DE, INT 0x00) caught by the kernel IDT.
 * nullp                   - Triggers a real CPU Page Fault exception (#PF, INT 0x0E) by reading protected NULL page 0x00000000 via MMU.
 * rbt                     - Reboots the computer (via 8042 KBC port 0x64 or Triple Fault).
@@ -84,5 +85,5 @@ Keyboard input, timing, storage, crash diagnostics, and power commands.
 
 ------------------------------------------------------------------------
 EXAMPLE SCRIPT (Copy into Notepad and press F3):
-#app# win outt#Hello_maxOS! beep#800#100 scoin
+#app# win outt#Hello_maxOS! uart#Script_started!# beep#800#100 scoin
 ========================================================================
