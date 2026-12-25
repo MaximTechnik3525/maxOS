@@ -1432,6 +1432,114 @@ void draw_pong_ball(int bx, int by, int erase) {
     }
 }
 
+unsigned int page_directory[1024] __attribute__((aligned(4096)));
+unsigned int first_page_tables[32][1024] __attribute__((aligned(4096)));
+unsigned int fb_page_table[2][1024] __attribute__((aligned(4096)));
+int mmu_enabled = 0;
+void int_hex(unsigned int num, char* str) {
+    char hex_chars[] = "0123456789ABCDEF";
+    str[0] = '0';
+    str[1] = 'x';
+    for (int i = 0; i < 8; i++) {
+        str[9 - i] = hex_chars[num & 0x0F];
+        num >>= 4;
+    }
+    str[10] = '\0';
+}
+struct idt_entry {
+    unsigned short base_lo;
+    unsigned short sel;
+    unsigned char always0;
+    unsigned char flags;
+    unsigned short base_hi;
+} __attribute__((packed));
+struct idt_ptr {
+    unsigned short limit;
+    unsigned int base;
+} __attribute__((packed));
+struct idt_entry idt[32];
+struct idt_ptr idtp;
+void isr_test() {
+    error("CPU Exception #DE (INT 0x00): Division by zero!");
+}
+void init_idt() {
+    unsigned short cs = 0;
+    __asm__ __volatile__("movw %%cs, %0" : "=r"(cs));
+    unsigned int addr = (unsigned int)isr_test;
+    idt[0].base_lo = addr & 0xFFFF;
+    idt[0].sel = cs;
+    idt[0].always0 = 0;
+    idt[0].flags = 0x8E;
+    idt[0].base_hi = (addr >> 16) & 0xFFFF;
+    idtp.limit = sizeof(idt) - 1;
+    idtp.base = (unsigned int)&idt;
+    __asm__ __volatile__("lidt %0" : : "m"(idtp));
+}
+void isr_page_fault() {
+    unsigned int fault_addr = 0;
+    __asm__ __volatile__("movl %%cr2, %0" : "=r"(fault_addr));
+    char hex_addr[12];
+    int_hex(fault_addr, hex_addr);
+    char msg[64] = "CPU Exception #PF (INT 14): Page Fault at ";
+    int p = 42;
+    for (int i = 0; hex_addr[i] != '\0'; i++) {
+        msg[p++] = hex_addr[i];
+    }
+    msg[p] = '\0';
+    error(msg);
+}
+__asm__(
+    ".global isr14_stub\n\t"
+    "isr14_stub:\n\t"
+    "addl $4, %esp\n\t"
+    "call isr_page_fault\n\t"
+    "iret\n\t"
+);
+extern void isr14_stub();
+void init_mmu() {
+    unsigned short cs = 0;
+    __asm__ __volatile__("movw %%cs, %0" : "=r"(cs));
+    for (int i = 0; i < 1024; i++) {
+        page_directory[i] = 0x00000002;
+    }
+    for (int t = 0; t < 32; t++) {
+        for (int p = 0; p < 1024; p++) {
+            unsigned int phys_addr = (t * 0x400000) + (p * 0x1000);
+            if (t == 0 && p == 0) {
+                first_page_tables[t][p] = 0x00000002;
+            }
+            else {
+                first_page_tables[t][p] = phys_addr | 3;
+            }
+        }
+        page_directory[t] = ((unsigned int)first_page_tables[t]) | 3;
+    }
+    unsigned int fb_base = ((unsigned int)real_framebuffer) & 0xFFC00000;
+    unsigned int fb_dir_idx = fb_base >> 22;
+    for (int k = 0; k < 2; k++) {
+        for (int p = 0; p < 1024; p++) {
+            fb_page_table[k][p] = (fb_base + k * 0x400000 + p * 0x1000) | 3;
+        }
+        page_directory[fb_dir_idx + k] = ((unsigned int)fb_page_table[k]) | 3;
+    }
+    unsigned int pf_addr = (unsigned int)isr14_stub;
+    idt[14].base_lo = pf_addr & 0xFFFF;
+    idt[14].sel = cs;
+    idt[14].always0 = 0;
+    idt[14].flags = 0x8E;
+    idt[14].base_hi = (pf_addr >> 16) & 0xFFFF;
+    __asm__ __volatile__(
+        "movl %0, %%cr3\n\t"
+        "movl %%cr0, %%eax\n\t"
+        "orl $0x80000000, %%eax\n\t"
+        "movl %%eax, %%cr0"
+        :
+        : "r"(page_directory)
+        : "eax", "memory"
+    );
+    mmu_enabled = 1;
+}
+
 void update_matrix() {
     char word[5] = {'M', 'A', 'X', 'O', 'S'};
     if (mat_inited == 0) {
@@ -1676,6 +1784,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     currentMin = ready_min;
     struct multiboot_info* mbi = (struct  multiboot_info*) multiboot_info_address;
     real_framebuffer = (unsigned short*)(unsigned long)mbi->framebuffer_addr;
+    init_mmu();
     _gfx_memory_backend = back_buffer;
     if (mbi->framebuffer_pitch > 0) { REAL_PITCH = mbi->framebuffer_pitch; }
     if (mbi->framebuffer_bpp > 0) { REAL_BPP = mbi->framebuffer_bpp; }
@@ -1826,7 +1935,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     }
     get_cpu(cpu_name);
     int_str(ram_mb, ram);
-    char res_th[16];
+    char res_th[16] = {0};
     if (disk_exists == 1) {
         write("ATA driver and maxFS3 OK!", 5011);
         read(5011, fs_msg);
@@ -2411,6 +2520,14 @@ void execute_commands(char* str) {
                 }
             }
         }
+        else if (str[i] == 'n' && str[i+1] == 'u' && str[i+2] == 'l' && str[i+3] == 'l' && str[i+4] == 'p') {
+            i += 5;
+            unsigned int zero_addr = 0;
+            unsigned int val = 0;
+            __asm__ __volatile__("movl (%1), %0" : "=r"(val) : "r"(zero_addr));
+            (void)val;
+            continue;
+        }
         else if (str[i] == '\n' || str[i] == '\r') {
             i++;
         }
@@ -2537,8 +2654,19 @@ void render_win() {
 		}
 		else if (info_opened == 1) {
 			glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
-			glass_card(win2_x + 16, win2_y + 24, win2_x + win2_w - 16, win2_y + 206);
+			glass_card(win2_x + 16, win2_y + 24, win2_x + win2_w - 16, win2_y + 211);
 			glass_card(win2_x + 16, win2_y + 218, win2_x + win2_w - 16, win2_y + 462);
+            str_shadow("MMU (x86 paging):", win2_x + 28, win2_y + 194, 0xFFFF);
+            if (mmu_enabled == 1) {
+                char cr3_str[12];
+                int_hex((unsigned int)page_directory, cr3_str);
+                str_shadow("Enabled (128 MB mapped, CR3:", win2_x + 148, win2_y + 194, 0xFFFF);
+                str_shadow(cr3_str, win2_x + 332, win2_y + 194, 0x07FF);
+                str_shadow(")", win2_x + 394, win2_y + 194, 0xFFFF);
+            }
+            else {
+                str_shadow("Disabled", win2_x + 148, win2_y + 194, 0xF800);
+            }
 			str_shadow("Hardware information", win2_x + 7, win2_y + 5, 0xFFFF);
 			str_shadow("Main information", win2_x + 28, win2_y + 30, 0xFFFF);
 			str_shadow("Your CPU:", win2_x + 28, win2_y + 54, 0xFFFF);
@@ -3982,44 +4110,6 @@ void reboot() {
     __asm__ __volatile__("int $0");
     error("CPU reset failed: port 0x64 and triple fault are unavailable!");
     update_screen();
-}
-
-void int_hex(unsigned int num, char* str) {
-    char hex_chars[] = "0123456789ABCDEF";
-    str[0] = '0';
-    str[1] = 'x';
-    for (int i = 0; i < 8; i++) {
-        str[9 - i] = hex_chars[num & 0x0F];
-        num >>= 4;
-    }
-    str[10] = '\0';
-}
-struct idt_entry {
-    unsigned short base_lo;
-    unsigned short sel;
-    unsigned char always0;
-    unsigned char flags;
-    unsigned short base_hi;
-} __attribute__((packed));
-struct idt_ptr {
-    unsigned short limit;
-    unsigned int base;
-} __attribute__((packed));
-struct idt_entry idt[32];
-struct idt_ptr idtp;
-void isr_test() {
-    error("CPU Exception #DE (INT 0x00): Division by zero!");
-}
-void init_idt() {
-    unsigned int addr = (unsigned int)isr_test;
-    idt[0].base_lo = addr & 0xFFFF;
-    idt[0].sel = 0x08;
-    idt[0].always0 = 0;
-    idt[0].flags = 0x8E;
-    idt[0].base_hi = (addr >> 16) & 0xFFFF;
-    idtp.limit = sizeof(idt) - 1;
-    idtp.base = (unsigned int)&idt;
-    __asm__ __volatile__("lidt %0" : : "m"(idtp));
 }
 
 void error(char* err) {
