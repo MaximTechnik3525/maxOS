@@ -1651,6 +1651,7 @@ void init_serial() {
     outb(0x3F8 + 2, 0xC7);
     outb(0x3F8 + 4, 0x0B);
     serial_ready = 1;
+    serial_print("\nUART driver initialized!\n");
 }
 void serial_putchar(char c) {
     if (serial_ready == 0) { return; }
@@ -1887,7 +1888,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     print_string("=======EaxOS Boot Menu=======", 10, 15, 0xFFFF);
     print_string("Graphics initialized! 1280x720x16 mode working!", 10, 30, 0xFFFF);
     print_string("Press [1] to scan disk (may cause issues)", 10, 45, 0xFFFF);
-    print_string("Press [2] to skip disk scan (without ATA driver)", 10, 60, 0xFFFF);
+    print_string("Press [2] to skip disk scan (without ATA/SATA driver)", 10, 60, 0xFFFF);
     print_string("Press [D] to disable start and off screen", 10, 75, 0xFFFF);
     print_string("Press [E] to enable start and off screen", 10, 90, 0xFFFF);
     update_screen();
@@ -1899,12 +1900,14 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             if (scan_code < 0x80) {
                 char ascii_char = scan_code_to_ascii(scan_code);
                 if (ascii_char == '1') {
-                    print_string("Disk scan is starting...", 10, 105, 0xFFFF);
+                    print_string("Disk scan is started...", 10, 105, 0xFFFF);
+                    serial_print("\nDisk scan is started!\n");
                     choice = 1;
                     break;
                 }
                 if (ascii_char == '2') {
                     print_string("Disk scan skiped!", 10, 105, 0xFFFF);
+                    serial_print("\nDisk scan was skiped!\n");
                     choice = 0;
                     break;
                 }
@@ -1912,16 +1915,16 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
                     so_screen = 0;
                     was_so_d = 1;
                     was_so_e = 0;
-                    print_string("Startup and off screens disabled", 274, 75, 0xFFFF);
-                    print_string("Startup and off screens enabled", 268, 90, 0x0000);
+                    print_string("Startup and off screens disabled!", 274, 75, 0xFFFF);
+                    print_string("Startup and off screens enabled!", 268, 90, 0x0000);
                     update_screen();
                 }
                 if (ascii_char == 'e' && was_so_e == 0) {
                     so_screen = 1;
                     was_so_e = 1;
                     was_so_d = 0;
-                    print_string("Startup and off screens enabled", 268, 90, 0xFFFF);
-                    print_string("Startup and off screens disabled", 274, 75, 0x0000);
+                    print_string("Startup and off screens enabled!", 268, 90, 0xFFFF);
+                    print_string("Startup and off screens disabled!", 274, 75, 0x0000);
                     update_screen();
                 }
             }
@@ -1944,9 +1947,11 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             sleep(100);
             if (st_mode == 2) {
                 print_string("SATA AHCI drive found and initialized!", 10, 120, 0xFFFF);
+                serial_print("\nSATA AHCI drive found and initialized!\n");
             }
             else {
                 print_string("IDE ATA drive found and initialized!", 10, 120, 0xFFFF);
+                serial_print("\nIDE ATA drive found and initialized!\n");
             }
             update_screen();
         }
@@ -1955,6 +1960,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             sectors = 5000;
             sleep(100);
             print_string("Disk drive not found!", 10, 120, 0xFFFF);
+            serial_print("\nDisk drive not found!\n");
             update_screen();
         }
     }
@@ -1963,6 +1969,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
         sectors = 5000;
         sleep(100);
         print_string("Disk scan skiped by user. EaxFS4 disabled.", 10, 120, 0xFFFF);
+        serial_print("\nDisk scan skiped by user!\n");
         update_screen();
     }
     init_mouse();
@@ -3091,7 +3098,7 @@ void write(char* msg, int sector) {
     busy = 1;
     disk_marker();
     update_screen();
-    sleep(15);
+    sleep(10);
     busy = 0;
     disk_marker();
     update_screen();
@@ -3112,7 +3119,7 @@ void read(int sector, char* output) {
     busy = 1;
     if (drag != 2) disk_marker();
     update_screen();
-    sleep(15);
+    sleep(10);
     busy = 0;
     if (drag != 2) disk_marker();
     update_screen();
@@ -3678,6 +3685,7 @@ void rtl8139_init() {
                 rx_offset = 0;
                 tx_cur = 0;
                 net_found = 1;
+                serial_print("\nRTL8139 initialization complete!\n");
                 return;
             }
         }
@@ -4455,6 +4463,7 @@ void get_cpu(char* buffer) {
         }
     }
     *buffer = 0;
+    serial_print("\nCPU model found\n");
 }
 void draw_btn(int txt_pos_x, int txt_pos_y) {
     for (int y = 0; y < 12; y++) {
