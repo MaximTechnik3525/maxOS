@@ -672,6 +672,30 @@ unsigned short get_bg_color(int y) {
             return rgb565(0, 4 + ((y - 420) / 22), 1 + ((y - 420) / 140));
         }
     }
+    if (theme == 23) {
+        if (y < 430) {
+            return rgb565(1 + (y / 85), 0 + (y / 140), 3 + (y / 70));
+        }
+        else {
+            return rgb565(6 + ((y - 430) / 14), 3 + ((y - 430) / 12), 9 - ((y - 430) / 35));
+        }
+    }
+    if (theme == 24) {
+        if (y < 400) {
+            return rgb565(2 + (y / 40), 0 + (y / 130), 6 + (y / 30));
+        }
+        else {
+            return rgb565(12 - ((y - 400) / 30), 3 + ((y - 400) / 8), 19 + ((y - 400) / 30));
+        }
+    }
+    if (theme == 25) {
+        if (y < 440) {
+            return rgb565(0, 1 + (y / 65), 2 + (y / 55));
+        }
+        else {
+            return rgb565(0 + ((y - 440) / 70), 8 + ((y - 440) / 10), 10 + ((y - 440) / 18));
+        }
+    }
     if (error_vis == 1) {
         return rgb565(y / 100, y / 45, y / 85);
     }
@@ -1056,7 +1080,7 @@ void kmain(unsigned long multiboot_info_address, unsigned long magic) {
                         draw_window();
                         //play_sound(150); sleep(70); no_sound(); sleep(50); play_sound(100); sleep (70); no_sound();
                     }
-                    if (ascii_char == '=' && panel_opened == 1 && shift == 1 && is_moving == 0 && theme < 22) {
+                    if (ascii_char == '=' && panel_opened == 1 && shift == 1 && is_moving == 0 && theme < 25) {
                         theme++;
                         char savethstr[16];
                         int_str(theme, savethstr);
@@ -1999,11 +2023,14 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     else if (str_cmp(res_th, "20")) { theme = 20; }
     else if (str_cmp(res_th, "21")) { theme = 21; }
     else if (str_cmp(res_th, "22")) { theme = 22; }
+    else if (str_cmp(res_th, "23")) { theme = 23; }
+    else if (str_cmp(res_th, "24")) { theme = 24; }
+    else if (str_cmp(res_th, "25")) { theme = 25; }
     else {
         unsigned int tsc_low = 0;
         __asm__ __volatile__("rdtsc" : "=a"(tsc_low) : : "edx");
         unsigned int sec_now = bcd_to_binary(read_rtc_register(0x00));
-        theme = ((tsc_low ^ (sec_now * 7)) % 22) + 1;
+        theme = ((tsc_low ^ (sec_now * 7)) % 25) + 1;
     }
 }
 
@@ -2420,6 +2447,24 @@ void execute_commands(char* str) {
         else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '2' && str[i+3] == '2') {
             i += 4;
             theme = 22;
+            draw_window();
+            continue;
+        }
+        else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '2' && str[i+3] == '3') {
+            i += 4;
+            theme = 23;
+            draw_window();
+            continue;
+        }
+        else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '2' && str[i+3] == '4') {
+            i += 4;
+            theme = 24;
+            draw_window();
+            continue;
+        }
+        else if (str[i] == 'c' && str[i+1] == 's' && str[i+2] == '2' && str[i+3] == '5') {
+            i += 4;
+            theme = 25;
             draw_window();
             continue;
         }
@@ -2846,7 +2891,7 @@ void render_win() {
 			str_shadow("Appearance & desktop effects", win2_x + 28, win2_y + 30, 0xFFFF);
 			str_shadow("Color scheme (Shift + [-/+]):", win2_x + 28, win2_y + 54, 0xFFFF);
 			str_shadow(theme_id, win2_x + 208, win2_y + 54, 0x07FF);
-			str_shadow("/ 22", win2_x + 226, win2_y + 54, 0xFF9E);
+			str_shadow("/ 25", win2_x + 226, win2_y + 54, 0xFF9E);
 			str_shadow("Night light (Shift + [N/B]):", win2_x + 28, win2_y + 76, 0xFFFF);
 			if (night_light == 1) { str_shadow("On", win2_x + 202, win2_y + 76, 0x07E0); }
 			else { str_shadow("Off", win2_x + 202, win2_y + 76, 0xF800); }
@@ -3466,7 +3511,11 @@ unsigned short get_cube_color() {
     if (theme == 20) return 0x04B0;
     if (theme == 21) return 0xD800;
     if (theme == 22) return 0x07E0;
-    return 0x0112;
+    if (theme == 23) return 0xFD20;
+    if (theme == 24) return 0x07FF;
+    if (theme == 25) return 0x07E0;
+    //return 0x0112;
+    return 0x0000;
 }
 void draw_line_3d(int x0, int y0, int x1, int y1, unsigned short color) {
     int dx = x1 > x0 ? x1 - x0 : x0 - x1;
