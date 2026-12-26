@@ -10,11 +10,9 @@ void sleep(unsigned int ms);
 #define ATA_REG_DRIVE   0x1F6
 #define ATA_REG_COMMAND 0x1F7
 #define ATA_REG_STATUS  0x1F7
-//MAIN COMMANDS
 #define ATA_CMD_READ_PIO    0x20
 #define ATA_CMD_WRITE_PIO   0X30
 #define ATA_CMD_CACHE_FLUSH 0xE7
-//STATUS FLAGS
 #define ATA_SR_BSY  0x80
 #define ATA_SR_DRQ  0x08
 #define ATA_SR_DF   0x20
