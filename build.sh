@@ -6,9 +6,10 @@ nasm -f elf32 entry.asm -o entry.o
 gcc -m32 -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -w
 gcc -m32 -c ata.c -o ata.o -std=gnu99 -ffreestanding -O2 -w
 gcc -m32 -c pci.c -o pci.o -std=gnu99 -ffreestanding -O2 -w
+gcc -m32 -c mmu.c -o mmu.o -std=gnu99 -ffreestanding -O2 -w
 
 echo "=== [2/4] Линковка ядра и demo.elf ==="
-ld -m elf_i386 --no-warn-rwx-segments -T linker.ld entry.o kernel.o ata.o pci.o -o mykernel.bin
+ld -m elf_i386 --no-warn-rwx-segments -T linker.ld entry.o kernel.o ata.o pci.o mmu.o -o mykernel.bin
 
 gcc -m32 -c demo.c -o demo.o -std=gnu99 -ffreestanding -O2 -w
 ld -m elf_i386 --no-warn-rwx-segments -T app.ld demo.o -o demo.elf
@@ -69,7 +70,8 @@ grub-mkrescue -o eaxos.iso iso
 
 echo "============================================="
 echo " Сборка завершена успешно!"
-echo " EaxOS + DOOM запускаются в QEMU!"
+echo " EaxOS запускается в QEMU!"
+echo " Для отладки, следите за логами в терминале."
 echo "============================================="
 
 rm -f disk.img
