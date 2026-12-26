@@ -4368,40 +4368,59 @@ void wait_mouse(unsigned char type) {
         while (timeout--) { if ((inb(0x64) & 1) == 1) return; }
     }
 }
+void flush_mouse() {
+    int limit = 1000;
+    while ((inb(0x64) & 0x01) && limit--) {
+        inb(0x60);
+    }
+}
+void mouse_write(unsigned char data) {
+    wait_mouse(0);
+    outb(0x64, 0xD4);
+    wait_mouse(0);
+    outb(0x60, data);
+}
+unsigned char mouse_read() {
+    wait_mouse(1);
+    return inb(0x60);
+}
 void init_mouse() {
+    flush_mouse();
     wait_mouse(0);
     outb(0x64, 0xA8);
     wait_mouse(0);
-    outb(0x64, 0xD4);
+    outb(0x64, 0x20);
+    unsigned char status = mouse_read();
+    status |= 0x02;
+    status &= ~0x20;
     wait_mouse(0);
-    outb(0x60, 0xF4);
-    wait_mouse(1);
-    inb(0x60);
+    outb(0x64, 0x60);
     wait_mouse(0);
-    outb(0x64, 0xD4);
-    wait_mouse(0);
-    outb(0x60, 0xE8);
-    wait_mouse(1);
-    inb(0x60);
-    wait_mouse(0);
-    outb(0x64, 0xD4);
-    wait_mouse(0);
-    outb(0x60, 0x02);
-    wait_mouse(1);
-    inb(0x60);
-    wait_mouse(0);
-    outb(0x64, 0xD4);
-    wait_mouse(0);
-    outb(0x60, 0xF3);
-    wait_mouse(1);
-    inb(0x60);
-    wait_mouse(0);
-    outb(0x64, 0xD4);
-    wait_mouse(0);
-    outb(0x60, 100);
-    wait_mouse(1);
-    inb(0x60);
-    serial_print("\nMouse initialization complete!\n");
+    outb(0x60, status);
+    flush_mouse();
+    mouse_write(0xFF);
+    mouse_read();
+    for (int i = 0; i < 4; i++) {
+        unsigned int t = 100000;
+        while (!(inb(0x64) & 0x01) && t--);
+        if (inb(0x64) & 0x01) {
+            inb(0x60);
+        }
+    }
+    mouse_write(0xF6);
+    mouse_read();
+    mouse_write(0xE8);
+    mouse_read();
+    mouse_write(0x02);
+    mouse_read();
+    mouse_write(0xF3);
+    mouse_read();
+    mouse_write(100);
+    mouse_read();
+    mouse_write(0xF4);
+    mouse_read();
+    flush_mouse();
+    serial_print("\nMouse initialization complete (PS/2 + USB legacy)!\n");
 }
 
 void get_cpu(char* buffer) {
