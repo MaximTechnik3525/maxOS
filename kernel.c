@@ -96,6 +96,8 @@ void filew();
 void open_explorer();
 void control_panel();
 void error(char* err);
+int init_storage();
+extern int disk_mode;
 void ata_read_sector(unsigned int lba, unsigned short* buffer);
 void ata_write_sector(unsigned int lba, unsigned short* buffer);
 void open_file(int sector);
@@ -1568,6 +1570,17 @@ void init_mmu() {
     mmu_enabled = 1;
 }
 
+unsigned int mmio_page_table[1024] __attribute__((aligned(4096)));
+void map_mmio_region(unsigned int phys_addr) {
+    unsigned int base = phys_addr & 0xFFC00000;
+    unsigned int dir_idx = base >> 22;
+    for (int p = 0; p < 1024; p++) {
+        mmio_page_table[p] = (base + p * 0x1000) | 0x13;
+    }
+    page_directory[dir_idx] = ((unsigned int)mmio_page_table) | 0x13;
+    __asm__ __volatile__("movl %%cr3, %%eax; movl %%eax, %%cr3" ::: "eax", "memory");
+}
+
 void update_matrix() {
     char word[5] = {'M', 'A', 'X', 'O', 'S'};
     if (mat_inited == 0) {
@@ -1918,33 +1931,39 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     update_screen();
     unsigned char ide_status = inb(0x1F7);
     if (choice == 1) {
-    if (ide_status != 0xFF && ide_status != 0x00 && ide_status != 0x7F) {
-        for (int i = 0; i < 11; i++) {
-            int checkSector = 4999 + i;
-            char fileText[77];
-            read(checkSector, fileText);
-            if (fileText[0] != '\0') {
-                sectors++;
-                createdFiles++;
+        int st_mode = init_storage();
+        if (st_mode == 1 || st_mode == 2) {
+            for (int i = 0; i < 11; i++) {
+                int checkSector = 4999 + i;
+                char fileText[512];
+                read(checkSector, fileText);
+                if (fileText[0] != '\0') {
+                    sectors++;
+                    createdFiles++;
+                }
             }
+            sleep(100);
+            if (st_mode == 2) {
+                print_string("SATA AHCI drive found and initialized!", 10, 120, 0xFFFF);
+            }
+            else {
+                print_string("IDE ATA drive found and initialized!", 10, 120, 0xFFFF);
+            }
+            update_screen();
         }
-        sleep(100);
-        print_string("Disk drive has been scanned and found!", 10, 120, 0xFFFF);
-        update_screen();
+        else {
+            disk_exists = 0;
+            sectors = 5000;
+            sleep(100);
+            print_string("Disk drive not found!", 10, 120, 0xFFFF);
+            update_screen();
+        }
     }
     else {
         disk_exists = 0;
         sectors = 5000;
         sleep(100);
-        print_string("Disk drive doesn't found!", 10, 120, 0xFFFF);
-        update_screen();
-    }
-    }
-    else {
-        disk_exists = 0;
-        sectors = 5000;
-        sleep(100);
-        print_string("Disk scan skiped by user. maxFS2 disabled.", 10, 120, 0xFFFF);
+        print_string("Disk scan skiped by user. maxFS3 disabled.", 10, 120, 0xFFFF);
         update_screen();
     }
     init_mouse();
@@ -3972,7 +3991,7 @@ void disk_scanner() {
             unsigned int diff = (t2 >= t1) ? (t2 - t1) : 10000;
             total_cycles += (diff >> 10);
             unsigned short block_col = 0x07E0;
-            unsigned char ata_err = inb(0x1F7);
+            unsigned char ata_err = (disk_mode == 1) ? inb(0x1F7) : 0;
             if (ata_err & 0x21) {
                 block_col = 0xF800;
                 bad_cnt++;

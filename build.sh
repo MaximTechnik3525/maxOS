@@ -72,4 +72,6 @@ echo " Сборка завершена успешно!"
 echo " maxOS + DOOM запускаются в QEMU!"
 echo "============================================="
 
-qemu-system-i386 -serial stdio -hda maxos.iso -m 256M -vga std -machine pc,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev alsa,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0
+rm -f disk.img
+qemu-img create -f raw disk.img 10M
+qemu-system-i386 -serial stdio -cdrom maxos.iso -device ahci,id=ahci -drive id=sata0,file=disk.img,format=raw,if=none -device ide-hd,drive=sata0,bus=ahci.0 -m 256M -vga std -machine pc,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev alsa,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0
