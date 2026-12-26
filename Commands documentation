@@ -1,5 +1,5 @@
 ========================================================================
-               maxOS v4.3 - OFFICIAL SCRIPTING DOCUMENTATION
+               EaxOS v4.3 - OFFICIAL SCRIPTING DOCUMENTATION
 ========================================================================
 
 HOW TO CREATE AND RUN A SCRIPT:
@@ -11,7 +11,7 @@ HOW TO CREATE AND RUN A SCRIPT:
 IMPORTANT NOTES:
 * Maximum script size is 509 characters.
 * The "#" symbol is a strict separator for command arguments (for example: setx#512).
-* Warning: maxOS 4.3 gives scripts direct access to system memory, CPU interrupts, and hardware ports. Incorrect coordinates or infinite loops can crash the system. Use at your own risk!
+* Warning: EaxOS 4.3 gives scripts direct access to system memory, CPU interrupts, and hardware ports. Incorrect coordinates or infinite loops can crash the system. Use at your own risk!
 
 ------------------------------------------------------------------------
 1. LOOPS
@@ -74,7 +74,7 @@ Direct hardware control of the motherboard PC Speaker.
 Keyboard input, timing, storage, serial output, crash diagnostics, and power commands.
 * waitk                   - Updates the screen and pauses execution until any keyboard key is pressed.
 * sleep#MS                - Pauses script execution for MS (milliseconds).
-* fmat                    - Formats all user storage sectors (5000-5010) to empty maxFS3 state.
+* fmat                    - Formats all user storage sectors (5000-5010) to empty EaxFS4 state.
 * uart#TEXT               - Sends TEXT directly to the COM1 (0x3F8) serial port / host console with a newline.
 * rsoe                    - Triggers the Red Screen of Error (RSOD) with CPU x86 registers dump and default message.
 * rsoe#TEXT               - Triggers the Red Screen of Error (RSOD) with a custom TEXT error reason (up to 63 chars).
@@ -85,5 +85,5 @@ Keyboard input, timing, storage, serial output, crash diagnostics, and power com
 
 ------------------------------------------------------------------------
 EXAMPLE SCRIPT (Copy into Notepad and press F3):
-#app# win outt#Hello_maxOS! uart#Script_started!# beep#800#100 scoin
+#app# win outt#Hello_EaxOS! uart#Script_started!# beep#800#100 scoin
 ========================================================================

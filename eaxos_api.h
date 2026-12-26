@@ -1,5 +1,5 @@
-#ifndef MAXOS_API_H
-#define MAXOS_API_H
+#ifndef EAXOS_API_H
+#define EAXOS_API_H
 typedef struct {
     unsigned short* back_buffer;
     int screen_w;
@@ -13,5 +13,5 @@ typedef struct {
     void (*outb)(unsigned short port, unsigned char data);
     unsigned char* wad_addr;
     unsigned int wad_size;
-} maxos_api_t;
+} eaxos_api_t;
 #endif

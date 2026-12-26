@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "=== [1/4] Компиляция исходного кода maxOS ==="
+echo "=== [1/4] Компиляция исходного кода EaxOS ==="
 nasm -f elf32 entry.asm -o entry.o
 gcc -m32 -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -w
 gcc -m32 -c ata.c -o ata.o -std=gnu99 -ffreestanding -O2 -w
@@ -10,8 +10,8 @@ gcc -m32 -c pci.c -o pci.o -std=gnu99 -ffreestanding -O2 -w
 echo "=== [2/4] Линковка ядра и demo.elf ==="
 ld -m elf_i386 --no-warn-rwx-segments -T linker.ld entry.o kernel.o ata.o pci.o -o mykernel.bin
 
-gcc -m32 -c demo.c -o demo_game.o -std=gnu99 -ffreestanding -O2 -w
-ld -m elf_i386 --no-warn-rwx-segments -T app.ld demo_game.o -o demo.elf
+gcc -m32 -c demo.c -o demo.o -std=gnu99 -ffreestanding -O2 -w
+ld -m elf_i386 --no-warn-rwx-segments -T app.ld demo.o -o demo.elf
 
 echo "=== [3/4] Компиляция порта DOOM (doom.elf) ==="
 rm -f doom/i_main.c doom/w_file_posix.c doom/w_file_win32.c doom/i_allegromusic.c doom/i_allegrosound.c doom/i_sdlmusic.c doom/i_sdlsound.c
@@ -55,7 +55,7 @@ insmod ext2
 set gfxmode=1280x720x16
 set gfxpayload=keep
 
-menuentry "maxOS" {
+menuentry "EaxOS" {
     search --no-floppy --set=root --file /boot/mykernel.bin
     multiboot /boot/mykernel.bin
     module /boot/demo.elf
@@ -65,13 +65,13 @@ menuentry "maxOS" {
 }
 EOF
 
-grub-mkrescue -o maxos.iso iso
+grub-mkrescue -o eaxos.iso iso
 
 echo "============================================="
 echo " Сборка завершена успешно!"
-echo " maxOS + DOOM запускаются в QEMU!"
+echo " EaxOS + DOOM запускаются в QEMU!"
 echo "============================================="
 
 rm -f disk.img
 qemu-img create -f raw disk.img 10M
-qemu-system-i386 -serial stdio -cdrom maxos.iso -device ahci,id=ahci -drive id=sata0,file=disk.img,format=raw,if=none -device ide-hd,drive=sata0,bus=ahci.0 -m 256M -vga std -machine pc,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev alsa,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0
+qemu-system-i386 -serial stdio -cdrom eaxos.iso -device ahci,id=ahci -drive id=sata0,file=disk.img,format=raw,if=none -device ide-hd,drive=sata0,bus=ahci.0 -m 256M -vga std -machine pc,pcspk-audiodev=snd0 -device sb16,audiodev=snd0 -audiodev alsa,id=snd0 -netdev user,id=net0 -device rtl8139,netdev=net0

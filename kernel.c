@@ -1,4 +1,4 @@
-#include "maxos_api.h"
+#include "eaxos_api.h"
 #pragma pack(push, 1)
 typedef struct {
     unsigned char e_ident[16];
@@ -1582,7 +1582,7 @@ void map_mmio_region(unsigned int phys_addr) {
 }
 
 void update_matrix() {
-    char word[5] = {'M', 'A', 'X', 'O', 'S'};
+    char word[5] = {'E', 'A', 'X', 'O', 'S'};
     if (mat_inited == 0) {
         unsigned int seed = 0x1337C0DE;
         for (int i = 0; i < 80; i++) {
@@ -1856,7 +1856,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     real_framebuffer = (unsigned short*)(unsigned long)mbi->framebuffer_addr;
     init_mmu();
     init_serial();
-    serial_print("\nLoading maxOS kernel...\n");
+    serial_print("\nLoading EaxOS kernel...\n");
     serial_print("\nIDT and MMU initialized.\n");
     _gfx_memory_backend = back_buffer;
     if (mbi->framebuffer_pitch > 0) { REAL_PITCH = mbi->framebuffer_pitch; }
@@ -1884,7 +1884,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             gfx_memory[y * x_render + x] = 0x0000;
         }
     }
-    print_string("=======maxOS Boot Menu=======", 10, 15, 0xFFFF);
+    print_string("=======EaxOS Boot Menu=======", 10, 15, 0xFFFF);
     print_string("Graphics initialized! 1280x720x16 mode working!", 10, 30, 0xFFFF);
     print_string("Press [1] to scan disk (may cause issues)", 10, 45, 0xFFFF);
     print_string("Press [2] to skip disk scan (without ATA driver)", 10, 60, 0xFFFF);
@@ -1929,7 +1929,6 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     }
     sleep(100);
     update_screen();
-    unsigned char ide_status = inb(0x1F7);
     if (choice == 1) {
         int st_mode = init_storage();
         if (st_mode == 1 || st_mode == 2) {
@@ -1963,12 +1962,12 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
         disk_exists = 0;
         sectors = 5000;
         sleep(100);
-        print_string("Disk scan skiped by user. maxFS3 disabled.", 10, 120, 0xFFFF);
+        print_string("Disk scan skiped by user. EaxFS4 disabled.", 10, 120, 0xFFFF);
         update_screen();
     }
     init_mouse();
     sleep(100);
-    print_string("Mouse initializing complete!", 10, 135, 0xFFFF);
+    print_string("Mouse initialized!", 10, 135, 0xFFFF);
     update_screen();
     sleep(1300);
     if (so_screen == 1) {
@@ -2000,8 +1999,8 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
             }
         }
     }
-    print_string("maxOS is starting up...", 579, 421, 0x0000);
-    print_string("maxOS is starting up...", 578, 420, 0xFF9E);
+    print_string("EaxOS is starting up...", 579, 421, 0x0000);
+    print_string("EaxOS is starting up...", 578, 420, 0xFF9E);
     print_string("By MaximTechnik3525", 11, 16, 0x0000);
     print_string("By MaximTechnik3525", 10, 15, 0xFFFF);
     update_screen();
@@ -2016,7 +2015,7 @@ void os_start(unsigned long multiboot_info_address, unsigned long magic) {
     int_str(ram_mb, ram);
     char res_th[16] = {0};
     if (disk_exists == 1) {
-        write("ATA driver and maxFS3 OK!", 5011);
+        write("ATA/SATA driver and EaxFS4 OK!", 5011);
         read(5011, fs_msg);
         read(5015, res_th);
     }
@@ -2195,7 +2194,7 @@ int load_elf(char* file_buffer) {
             }
         }
     }
-    maxos_api_t api;
+    eaxos_api_t api;
     api.back_buffer = back_buffer;
     api.screen_w = x_render;
     api.screen_h = y_render;
@@ -2208,7 +2207,7 @@ int load_elf(char* file_buffer) {
     api.outb = outb;
     api.wad_addr = doom_wad_addr;
     api.wad_size = doom_wad_size;
-    void (*entry_point)(maxos_api_t*) = (void (*)(maxos_api_t*))(ehdr->e_entry);
+    void (*entry_point)(eaxos_api_t*) = (void (*)(eaxos_api_t*))(ehdr->e_entry);
     entry_point(&api);
     draw_window();
     update_screen();
@@ -2767,7 +2766,7 @@ void render_win() {
             str_shadow("3D Engine: [W/S]-Zoom camera.", win2_x + 28, win2_y + 364, 0xFFFF);
             str_shadow("Synthesizer: [1-0]-Play notes (hold to sustain), [A, S, D, F, G, H]-Sound FX.", win2_x + 28, win2_y + 386, 0xFFFF);
             str_shadow("Calculator: [0-9]-Digits, [+, -, *, /]-Operators, [Enter]-Solve, [C]-Clear.", win2_x + 28, win2_y + 408, 0xFFFF);
-            str_shadow("maxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("EaxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (info_opened == 1) {
 			glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
@@ -2806,7 +2805,7 @@ void render_win() {
 			else {
 				str_shadow("Disk for read and write not found!", win2_x + 64, win2_y + 134, 0xF800);
 			}
-			str_shadow("OS: maxOS 4.3 build 202139", win2_x + 28, win2_y + 154, 0xFFFF);
+			str_shadow("OS: EaxOS 4.3 build 211750", win2_x + 28, win2_y + 154, 0xFFFF);
 			int up_m = uptime_sec / 60;
 			int up_s = uptime_sec % 60;
 			char up_m_str[10];
@@ -2820,7 +2819,7 @@ void render_win() {
 			str_shadow("sec", win2_x + 238, win2_y + 174, 0xFFFF);
 			str_shadow("PCI devices", win2_x + 28, win2_y + 224, 0xFFFF);
 			pci_scan(win2_x + 28, win2_y + 250);
-			str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("EaxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (notepad_opened == 1) {
 			for (int y = win2_y; y < end_y; y++) {
@@ -2894,7 +2893,7 @@ void render_win() {
 			str_shadow("Press 1 to off pc.", win2_x + 28, win2_y + 54, 0xFFFF);
 			str_shadow("Press 2 to reboot pc.", win2_x + 28, win2_y + 74, 0xFFFF);
 			str_shadow("This will delete all unsaved data!", win2_x + 28, win2_y + 94, 0x9000);
-            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("EaxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (panel_opened == 1) {
 			char theme_id[10];
@@ -2940,30 +2939,30 @@ void render_win() {
 			str_shadow(sd_str, win2_x + 250, win2_y + 336, 0x07FF);
 			str_shadow("ms", win2_x + 268, win2_y + 336, 0xFF9E);
 			str_shadow("ELF Executable Demo: Press Shift + [M] to launch demo.elf", win2_x + 28, win2_y + 368, 0xFF9E);
-			str_shadow("maxOS 4.3 | All theme changes are saved automatically | [ESC] - Close", win2_x + 10, win2_y + 482, 0xFFFF);
+			str_shadow("EaxOS 4.3 | All theme changes are saved automatically | [ESC] - Close", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (open1 == 1) { // text document open
             glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
 			str_shadow("Text file", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string(file_output, win2_x + 10, win2_y + 23, text_col);
-            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("EaxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (open2 == 1) { // file preview
             glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
 			str_shadow("Text file preview", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string(ftext, win2_x + 10, win2_y + 23, text_col);
-            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("EaxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (open3 == 1) { // empty file
             glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
 			str_shadow("No file", win2_x + 7, win2_y + 5, 0xFFFF);
 			print_string("File not found or empty!", win2_x + 10, win2_y + 23, 0x0000);
-            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("EaxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
-		else if (app_opened == 1) {
+		else if (app_opened == 1) { //application
             glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
 			str_shadow("Application", win2_x + 7, win2_y + 5, 0xFFFF);
-            str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+            str_shadow("EaxOS 4.3 | Press [ESC] to close window.", win2_x + 10, win2_y + 482, 0xFFFF);
 		}
 		else if (synth_opened == 1) {
 			print_string("Synthesizer", win2_x + 8, win2_y + 6, 0x0000);
@@ -3800,7 +3799,7 @@ void net_app() {
     glass_card(win2_x + 16, win2_y + 114, end_x - 16, win2_x + 462);
     str_shadow("Ping console", win2_x + 28, win2_y + 120, 0xFFFF);
     glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
-    str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+    str_shadow("EaxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
     if (net_found == 0) {
         str_shadow("RTL8139 Network card not found! Check your PC or emulator!", win2_x + 28, win2_y + 54, 0xFFFF);
     }
@@ -3928,9 +3927,9 @@ void disk_scanner() {
     glass_card(win2_x + 16, win2_y + 344, end_x - 16, win2_y + 462);
     str_shadow("Benchmark results", win2_x + 28, win2_y + 350, 0xFFFF);
     glass_card(win2_x + 1, win2_y + 475, end_x - 1, end_y - 1);
-    str_shadow("maxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
+    str_shadow("EaxOS 4.3 | Press [ESC] to close this window.", win2_x + 10, win2_y + 482, 0xFFFF);
     if (disk_exists == 0) {
-        str_shadow("Disk not found! ATA drive is disabled or missing.", win2_x + 28, win2_y + 54, 0xF800);
+        str_shadow("Disk not found! ATA/SATA drive is disabled or missing.", win2_x + 28, win2_y + 54, 0xF800);
         str_shadow("Status: aborted (no storage device).", win2_x + 28, win2_y + 374, 0xF800);
         update_screen();
         return;
@@ -4177,8 +4176,8 @@ void shutdown() {
             if (y == 385 || y == 405) { gfx_memory[y * x_render + x] = 0xFF9E; }
         }
     }
-    print_string("maxOS is shutting down...", 576, 421, 0x0000);
-    print_string("maxOS is shutting down...", 575, 420, 0xF800);
+    print_string("EaxOS is shutting down...", 576, 421, 0x0000);
+    print_string("EaxOS is shutting down...", 575, 420, 0xF800);
     update_screen();
     sleep(700);
     }
@@ -4222,8 +4221,8 @@ void reboot() {
             if (y == 385 || y == 405) { gfx_memory[y * x_render + x] = 0xFF9E; }
         }
     }
-    print_string("maxOS is rebooting...", 581, 421, 0x0000);
-    print_string("maxOS is rebooting...", 580, 420, 0xF800);
+    print_string("EaxOS is rebooting...", 581, 421, 0x0000);
+    print_string("EaxOS is rebooting...", 580, 420, 0xF800);
     update_screen();
     sleep(700);
     }
@@ -4266,10 +4265,10 @@ void error(char* err) {
         }
     }
     glass_card(0, 0, x_render, 24);
-    str_shadow("maxOS Critical system error!", 525, 6, 0xFFFF);
+    str_shadow("EaxOS Critical system error!", 525, 6, 0xFFFF);
     glass_card(40, 42, 1240, 210);
     str_shadow("Crash report", 56, 48, 0xFFFF);
-    str_shadow("A critical exception has occured and maxOS has been halted.", 56, 76, 0xFFFF);
+    str_shadow("A critical exception has occured and EaxOS has been halted.", 56, 76, 0xFFFF);
     str_shadow("Error reason:", 56, 102, 0xFFFF);
     str_shadow(err, 144, 102, 0xFFE0);
     str_shadow("System state: Kernel Ring 0, Flat memory, Files protected", 56, 128, 0xFFFF);
@@ -4319,7 +4318,7 @@ void error(char* err) {
     serial_print(" CR0="); serial_print(s_cr0);
     serial_print(" CR3="); serial_print(s_cr3);
     serial_print("\n");
-    str_shadow("Technical info: STOP 0x000001E (DEFAULT MAXOS STOP)", 56, 415, 0xCE79);
+    str_shadow("Technical info: STOP 0x000001E (DEFAULT EAXOS STOP)", 56, 415, 0xCE79);
     str_shadow("Press [R] to reboot now, or wait 15 seconds for automatic restart...", 16, 703, 0xFFFF);
     update_screen();
     play_sound(100);
@@ -5004,24 +5003,24 @@ void draw_menu() {
     draw_calcbtn(25, 632);
     draw_kbtn(25, 652);
     if (theme == 3) {
-        print_string("maxOS 4.3 Abrikos", 114, 341, 0x0000);
-        print_string("maxOS 4.3 Abrikos", 113, 340, 0xFFFF);
+        print_string("EaxOS 4.3 Abrikos", 114, 341, 0x0000);
+        print_string("EaxOS 4.3 Abrikos", 113, 340, 0xFFFF);
     }
     else if (theme == 4) {
-        print_string("maxOS 4.3 Tora", 124, 341, 0x0000);
-        print_string("maxOS 4.3 Tora", 123, 340, 0xFFFF);
+        print_string("EaxOS 4.3 Tora", 124, 341, 0x0000);
+        print_string("EaxOS 4.3 Tora", 123, 340, 0xFFFF);
     }
     else if (theme == 21) {
-        print_string("maxOS 4.3 DOOM: Rip & Tear!", 91, 341, 0x0000);
-        print_string("maxOS 4.3 DOOM: Rip & Tear!", 90, 340, 0xFFFF);
+        print_string("EaxOS 4.3 DOOM: Rip & Tear!", 91, 341, 0x0000);
+        print_string("EaxOS 4.3 DOOM: Rip & Tear!", 90, 340, 0xFFFF);
     }
     else if (theme == 22) {
-        print_string("maxOS 4.3 Matrix", 119, 341, 0x0000);
-        print_string("maxOS 4.3 Matrix", 118, 340, 0xFFFF);
+        print_string("EaxOS 4.3 Matrix", 119, 341, 0x0000);
+        print_string("EaxOS 4.3 Matrix", 118, 340, 0xFFFF);
     }
     else {
-        print_string("maxOS 4.3", 139, 341, 0x0000);
-        print_string("maxOS 4.3", 138, 340, 0xFFFF);
+        print_string("EaxOS 4.3", 139, 341, 0x0000);
+        print_string("EaxOS 4.3", 138, 340, 0xFFFF);
     }
 }
 
@@ -5172,8 +5171,8 @@ void screensaver() {
                 }
             }
         }
-        print_string("maxOS", txt_x + 1, txt_y + 1, 0x0000);
-        print_string("maxOS", txt_x, txt_y, 0xFF9E);
+        print_string("EaxOS", txt_x + 1, txt_y + 1, 0x0000);
+        print_string("EaxOS", txt_x, txt_y, 0xFF9E);
         if (txt_x < 1200 && was_x == 0) {
             txt_x += 3;
         }

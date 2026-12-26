@@ -1,26 +1,26 @@
-#include "../maxos_api.h"
+#include "../eaxos_api.h"
 #include "doomgeneric.h"
 #include "doomkeys.h"
 #include <stddef.h>
 #include <stdarg.h>
 #include "i_sound.h"
 #include "w_wad.h"
-static maxos_api_t* sys_api;
+static eaxos_api_t* sys_api;
 static unsigned int ticks_ms = 0;
 static int doom_running = 1;
-static snddevice_t maxos_devs[] = { SNDDEVICE_SB, SNDDEVICE_PCSPEAKER };
-static boolean I_MaxOS_Init(boolean p) { (void)p; return true; }
-static void I_MaxOS_Shut(void) { if (sys_api) sys_api->no_sound(); }
-static int I_MaxOS_Lump(sfxinfo_t *sfx) {
+static snddevice_t eaxos_devs[] = { SNDDEVICE_SB, SNDDEVICE_PCSPEAKER };
+static boolean I_EaxOS_Init(boolean p) { (void)p; return true; }
+static void I_EaxOS_Shut(void) { if (sys_api) sys_api->no_sound(); }
+static int I_EaxOS_Lump(sfxinfo_t *sfx) {
     char name[16];
     extern int snprintf(char* s, size_t n, const char* f, ...);
     snprintf(name, 16, "dp%s", sfx->name);
     return W_CheckNumForName(name);
 }
-static void I_MaxOS_Upd(void) {}
-static void I_MaxOS_Par(int c, int v, int s) { (void)c, (void)v, (void)s; }
-static boolean I_MaxOS_Play(int c) { (void)c; return false; }
-static int I_MaxOS_Start(sfxinfo_t *sfx, int ch, int vol, int sep) {
+static void I_EaxOS_Upd(void) {}
+static void I_EaxOS_Par(int c, int v, int s) { (void)c, (void)v, (void)s; }
+static boolean I_EaxOS_Play(int c) { (void)c; return false; }
+static int I_EaxOS_Start(sfxinfo_t *sfx, int ch, int vol, int sep) {
     (void)vol; (void)sep;
     if (!sys_api || !sfx || sfx->lumpnum < 0) {
         return -1;
@@ -52,9 +52,9 @@ static int I_MaxOS_Start(sfxinfo_t *sfx, int ch, int vol, int sep) {
     sys_api->no_sound();
     return ch;
 }
-sound_module_t maxos_pcspeaker_module = {
-    maxos_devs, 2, I_MaxOS_Init, I_MaxOS_Shut, I_MaxOS_Lump,
-    I_MaxOS_Upd, I_MaxOS_Par, I_MaxOS_Start, I_MaxOS_Upd, I_MaxOS_Play, NULL
+sound_module_t eaxos_pcspeaker_module = {
+    eaxos_devs, 2, I_EaxOS_Init, I_EaxOS_Shut, I_EaxOS_Lump,
+    I_EaxOS_Upd, I_EaxOS_Par, I_EaxOS_Start, I_EaxOS_Upd, I_EaxOS_Play, NULL
 };
 void DG_Init() {
     ticks_ms = 0;
@@ -288,11 +288,11 @@ int vfprintf(FILE* stream, const char* fmt, va_list ap) {
     return 0;
 }
 
-void _start(maxos_api_t* api) {
+void _start(eaxos_api_t* api) {
     sys_api = api;
     heap_ptr = (unsigned char*)0x4000000;
     api->print_string("Loading DOOM (Shareware)...", 1107, 20, 0xF800);
-    api->print_string("Controls: [WASD/ARROWS] - Move, [CTRL] - Fire, [SPACE] - Use, [1-7] - Change weapon, [F12] - Exit to maxOS.", 20, 40, 0xFFFF);
+    api->print_string("Controls: [WASD/ARROWS] - Move, [CTRL] - Fire, [SPACE] - Use, [1-7] - Change weapon, [F12] - Exit to EaxOS.", 20, 40, 0xFFFF);
     api->update_screen();
         char dbg[64];
     extern int snprintf(char* str, size_t size, const char* format, ...);
