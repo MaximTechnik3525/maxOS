@@ -1,7 +1,7 @@
 # maxOS v4.3 (ISO Release)
 
 > ⚠️ **DISCLAIMER / USE AT YOUR OWN RISK:**  
-> **maxOS** is an experimental hobby operating system running in **Kernel Ring 0** with direct, unrestricted access to hardware ports, CPU interrupts, and physical disk sectors (IDE/SATA AHCI) [0.1.2]. **Running disk scan or write operations on real hardware may overwrite existing partitions and permanently erase all data on the connected drive!** The author is **not responsible** for any data loss, hardware issues, or other consequences resulting from running or modifying this software [0.1.2]. Always test in an emulator (such as QEMU) first and **never run on a PC with drives containing important data** [0.1.2]!
+> **maxOS** is an experimental hobby operating system running in **Kernel Ring 0** with direct, unrestricted access to hardware ports, CPU interrupts, and physical disk sectors (IDE/SATA AHCI). **Running disk scan or write operations on real hardware may overwrite existing partitions and permanently erase all data on the connected drive!** The author is **not responsible** for any data loss, hardware issues, or other consequences resulting from running or modifying this software. Always test in an emulator (such as QEMU) first and **never run on a PC with drives containing important data**!
 
 ---
 
